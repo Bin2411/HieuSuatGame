@@ -32,7 +32,7 @@ class TuningPage(ScrollPage):
         head.addStretch()
         head.addWidget(button("⟳  Kiểm tra lại", self.run_checks))
         self.body.addLayout(head)
-        self.checks = make_table(["Mục", "Hiện tại", "Đánh giá", "Gợi ý", ""], 3, {0: 270, 1: 160, 2: 100, 4: 190})
+        self.checks = make_table(["Mục", "Hiện tại", "Đánh giá", "Gợi ý", ""], 3, {0: 300, 1: 160, 2: 100, 4: 170})
         self.checks.itemSelectionChanged.connect(self._show_advice)
         self.body.addWidget(self.checks)
         self.advice = QLabel("Bấm vào một dòng để xem đầy đủ gợi ý.")

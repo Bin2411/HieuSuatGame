@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -53,10 +54,11 @@ class LineChart(QWidget):
         lo = self.y_min_fixed if self.y_min_fixed is not None else (min(vals) if vals else 0)
         hi = self.y_max_fixed if self.y_max_fixed is not None else (max(vals) if vals else 1)
         if self.y_max_fixed is None and vals:
-            span = max(1.0, hi - lo)
-            hi = hi + span * 0.15
-            step = 10 ** max(0, len(str(int(hi))) - 2)
-            hi = (int(hi / step) + 1) * step
+            hi = hi + max(1.0, hi - lo) * 0.15
+            raw = (hi - lo) / 4
+            mag = 10 ** math.floor(math.log10(raw)) if raw > 0 else 1
+            step = next(m * mag for m in (1, 2, 2.5, 5, 10) if m * mag >= raw)
+            hi = lo + step * 4
         if hi <= lo:
             hi = lo + 1
         return lo, hi

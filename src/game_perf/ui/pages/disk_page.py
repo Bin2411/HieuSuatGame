@@ -15,7 +15,7 @@ from game_perf.core.cleanup.remover import remove_paths
 from game_perf.core.util import fmt_bytes
 from game_perf.ui.context import AppContext
 from game_perf.ui.effects import AnimatedTabWidget, LoadingOverlay, run_task
-from game_perf.ui.pages.common import ScrollPage, button, open_folder_of
+from game_perf.ui.pages.common import ScrollPage, button, open_folder_of, open_url_local
 from game_perf.ui.pages.confirm import ConfirmDeleteDialog
 from game_perf.ui.widgets import fit_height, item, make_table, section_title, set_row
 
@@ -35,7 +35,7 @@ class DiskPage(ScrollPage):
         self.cancel = threading.Event()
 
         self.body.addWidget(section_title("Ổ đĩa"))
-        self.drives = make_table(["Ổ", "Định dạng", "Dung lượng", "Còn trống", "Đã dùng"], 4, {0: 120, 1: 100, 2: 130, 3: 130})
+        self.drives = make_table(["Ổ", "Định dạng", "Dung lượng", "Còn trống", "Đã dùng"], 4, {0: 160, 1: 100, 2: 130, 3: 130})
         self.body.addWidget(self.drives)
 
         opt = QHBoxLayout()
@@ -222,7 +222,10 @@ class DiskPage(ScrollPage):
         r = t.currentRow()
         if r >= 0:
             path = t.item(r, 0).data(Qt.UserRole)
-            open_folder_of(path if self._current_key() != "folders" else path + "/.")
+            if self._current_key() == "folders":
+                open_url_local(path)
+            else:
+                open_folder_of(path)
 
     def trash_selected(self) -> None:
         key = self._current_key()

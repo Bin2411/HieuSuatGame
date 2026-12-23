@@ -56,7 +56,7 @@ class SecurityPage(ScrollPage):
         self.body.addWidget(self.log)
 
         self.body.addWidget(section_title("Phần mềm chuyên dụng nên dùng khi cần"))
-        t = make_table(["Phần mềm", "Dùng để", "Ghi chú", ""], 2, {0: 230, 1: 150, 3: 130})
+        t = make_table(["Phần mềm", "Dùng để", "Ghi chú", ""], 2, {0: 230, 1: 180, 3: 130})
         for r, (name, use, note, url) in enumerate(security.RECOMMENDED_TOOLS):
             set_row(t, r, [item(name, bold=True), item(use), item(note, tooltip=note), item("")])
             b = QPushButton("Mở trang")

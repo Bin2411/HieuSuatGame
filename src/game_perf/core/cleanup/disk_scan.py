@@ -216,7 +216,7 @@ def list_drives() -> list[dict]:
     import psutil
     out = []
     for part in psutil.disk_partitions(all=False):
-        if "cdrom" in part.opts or not part.fstype:
+        if "cdrom" in part.opts or not part.fstype or part.fstype in ("squashfs", "tmpfs", "overlay"):
             continue
         if os.name != "nt" and not (part.mountpoint == "/" or part.mountpoint.startswith(("/home", "/mnt", "/media"))):
             continue

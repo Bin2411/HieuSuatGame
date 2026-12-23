@@ -58,7 +58,7 @@ class ThermalPage(ScrollPage):
         grid.addWidget(self.gpu, 0, 1)
         self.body.addLayout(grid)
 
-        self.chart = LineChart("Nhiệt độ 10 phút gần nhất (°C)", 30, 100, seconds=600)
+        self.chart = LineChart("Nhiệt độ 10 phút gần nhất (°C)", 20, 100, seconds=600)
         self.chart.setMinimumHeight(220)
         self.body.addWidget(self.chart)
 

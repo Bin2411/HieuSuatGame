@@ -55,7 +55,7 @@ class MonitorPage(ScrollPage):
         # --- biểu đồ ---
         self.chart_fps = LineChart("FPS", 0, None)
         self.chart_load = LineChart("Tải CPU và GPU (%)", 0, 100)
-        self.chart_temp = LineChart("Nhiệt độ (°C)", 30, 100)
+        self.chart_temp = LineChart("Nhiệt độ (°C)", 20, 100)
         charts = QGridLayout()
         charts.setSpacing(10)
         charts.addWidget(self.chart_fps, 0, 0, 1, 2)

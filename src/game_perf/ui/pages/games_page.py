@@ -45,7 +45,6 @@ class GamesPage(ScrollPage):
 
         self.table = make_table(["Game", "Nguồn", "GPU đề nghị", "Đạt tối thiểu", "Đạt đề nghị", "Chơi tốt ở"], 5,
                                 {0: 240, 1: 80, 2: 220, 3: 110, 4: 110})
-        self.table.setMinimumHeight(220)
         self.table.itemSelectionChanged.connect(self.show_selected)
         self.body.addWidget(self.table)
 
@@ -99,6 +98,7 @@ class GamesPage(ScrollPage):
             set_row(self.table, r, [item(g.name, bold=True, data=g.id), item(g.source),
                                     item(g.rec_req.gpu or g.min_req.gpu or "-", tooltip=g.rec_req.gpu),
                                     yn(est.meets_min), yn(est.meets_rec), item(est.tier, tooltip=est.tier)])
+        fit_height(self.table, 12)
         if cur:
             for r in range(self.table.rowCount()):
                 if self.table.item(r, 0).data(Qt.UserRole) == cur:
@@ -135,7 +135,7 @@ class GamesPage(ScrollPage):
         rows = [
             ("Game", g.name + (f"   (Steam ID {g.appid})" if g.appid else "")),
             ("Chơi tốt ở", est.tier, color),
-            ("Giải thích", est.detail),
+            *est.notes,
             ("Độ tin cậy", f"{est.confidence}: dựa trên bảng điểm ước lượng, nên xem thêm benchmark thật"),
         ]
         if g.notes:

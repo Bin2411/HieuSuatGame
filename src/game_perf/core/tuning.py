@@ -94,7 +94,7 @@ def check_power_plan(run: Callable[[list[str]], str] | None = None) -> Check:
               "High performance giữ xung CPU cao liên tục, tốn điện hơn một chút.")
     if guid and guid not in (HIGH_PERF_GUID, ULTIMATE_GUID, BALANCED_GUID):
         advice = "Đang dùng chế độ tiết kiệm hoặc chế độ riêng: đổi sang High performance khi chơi game."
-    return Check("Chế độ nguồn", name or "Không đọc được", ok, advice, "powercfg:high", "Dùng High performance")
+    return Check("Chế độ nguồn", name or "Không đọc được", ok, advice, "powercfg:high", "High performance")
 
 
 def set_high_performance() -> str:
@@ -228,7 +228,11 @@ def plan_for_game(name: str, est: Optional[Estimate], spec: PCSpec) -> GamePlan:
         target, preset = "1080p", "Trung bình"
     else:
         target, preset = "1080p", "Thấp, có thể cần FSR/DLSS Hiệu năng"
-    lines = [f"Chọn preset {preset} ở {target}, rồi đo FPS 5-10 phút bằng tab Theo dõi."]
+    if r is None:
+        lines = ["Bắt đầu với preset Cao ở 1080p, rồi đo FPS 5-10 phút bằng tab Theo dõi. "
+                 "Thêm game vào tab Cấu hình game để có gợi ý riêng."]
+    else:
+        lines = [f"Chọn preset {preset} ở {target}, rồi đo FPS 5-10 phút bằng tab Theo dõi."]
     if spec.is_rtx:
         lines.append("Bật DLSS Chất lượng nếu game có. Nếu game có Frame Generation (chỉ RTX 40 trở lên) thì RTX 30 không dùng được, "
                      "thay bằng FSR 3 Frame Generation nếu có.")

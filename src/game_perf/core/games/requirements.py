@@ -131,7 +131,8 @@ class Estimate:
     checks_min: list[PartCheck] = field(default_factory=list)
     checks_rec: list[PartCheck] = field(default_factory=list)
     bottleneck: str = ""
-    confidence: str = ""            # Cao / Vừa / Thấp
+    confidence: str = ""            # Vừa / Thấp
+    notes: list[tuple[str, str]] = field(default_factory=list)  # (nhãn, câu) để hiện thành từng dòng
 
 
 def _check_part(kind: str, text: str, pc_match: Optional[Match]) -> PartCheck:
@@ -218,30 +219,32 @@ def estimate(min_req: Requirement, rec_req: Requirement, spec: PCSpec) -> Estima
     ram_low = any(c.part == "RAM" and c.ok is False for c in crec)
     vram_low = any(c.part == "VRAM" and c.ok is False for c in crec)
 
+    notes: list[tuple[str, str]] = []
     if ratio is None:
         tier = "Chưa ước lượng được"
-        detail = ("Không nhận ra CPU/GPU trong yêu cầu. Hãy sửa lại tên linh kiện cho rõ (ví dụ 'GTX 1060') "
-                  "hoặc tìm benchmark trên web.")
+        notes.append(("Vì sao", "Không nhận ra CPU/GPU trong yêu cầu. Sửa tên linh kiện cho rõ (VD: GTX 1060)."))
     elif meets_min is False:
         tier = "Dưới mức tối thiểu"
         weak = ", ".join(c.part for c in cmin if c.ok is False)
-        detail = f"Máy chưa đạt mức tối thiểu ở: {weak}. Game có thể không chạy hoặc rất giật."
+        notes.append(("Vì sao", f"Máy chưa đạt mức tối thiểu ở: {weak}. Game có thể không chạy hoặc rất giật."))
     else:
         tier = "1080p Thấp khoảng 30-45 FPS"
         for limit, text in TIERS:
             if ratio >= limit:
                 tier = text
                 break
-        detail = (f"Máy mạnh khoảng {ratio:.1f} lần mức đề nghị (phần yếu nhất: {bottleneck}). "
-                  "Giả định mức đề nghị tương đương 1080p Cao 60 FPS.")
+        strength = (f"Mạnh gấp khoảng {ratio:.1f} lần" if ratio >= 1.05 else
+                    f"Bằng khoảng {ratio * 100:.0f}%")
+        notes.append(("So với mức đề nghị", f"{strength} mức đề nghị, phần yếu nhất là {bottleneck}"))
+        notes.append(("Giả định", "Mức đề nghị của nhà phát hành tương đương 1080p Cao, 60 FPS"))
         if spec.is_rtx:
-            detail += " Game có DLSS thì bật DLSS Chất lượng có thể lên thêm khoảng một bậc."
+            notes.append(("Mẹo", "Game có DLSS thì bật DLSS Chất lượng, thường lên thêm khoảng một bậc"))
     if ram_low:
-        detail += " RAM thấp hơn mức đề nghị: có thể khựng khi tải màn."
+        notes.append(("RAM", "Thấp hơn mức đề nghị: có thể khựng khi tải màn"))
     if vram_low:
-        detail += " VRAM thấp hơn mức đề nghị: hạ chất lượng texture."
-
+        notes.append(("VRAM", "Thấp hơn mức đề nghị: hạ chất lượng texture"))
+    detail = ". ".join(t for _l, t in notes) + ("." if notes else "")
     matched = sum(1 for c in cmin + crec if c.part in ("CPU", "GPU") and c.req_score)
     # Bảng điểm là ước lượng nên độ tin cậy cao nhất chỉ là "Vừa".
     confidence = "Vừa" if matched and spec.gpu and spec.cpu else "Thấp"
-    return Estimate(meets_min, meets_rec, ratio, tier, detail, cmin, crec, bottleneck, confidence)
+    return Estimate(meets_min, meets_rec, ratio, tier, detail, cmin, crec, bottleneck, confidence, notes)

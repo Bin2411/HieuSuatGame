@@ -78,7 +78,7 @@ def set_row(table: QTableWidget, row: int, items: list[QTableWidgetItem]) -> Non
 def fit_height(table: QTableWidget, max_rows: int | None = None) -> None:
     """Đặt chiều cao bảng vừa đúng số dòng (không thanh cuộn thừa)."""
     rows = table.rowCount() if max_rows is None else min(table.rowCount(), max_rows)
-    header = table.horizontalHeader().height() if table.horizontalHeader().isVisible() else 0
+    header = ROW_HEIGHT if not table.horizontalHeader().isHidden() else 0
     table.setFixedHeight(max(1, rows) * ROW_HEIGHT + header + 2)
 
 
