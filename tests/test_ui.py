@@ -74,3 +74,19 @@ def test_thermal_page_refresh(window):
 def test_tables_have_grid_and_fixed_rows(window):
     t = window.monitor_page.table
     assert t.showGrid() and t.verticalHeader().defaultSectionSize() == 34
+
+
+def test_overlay_mode_rtss(window):
+    from game_perf.ui.overlay import RtssOverlay
+    page = window.monitor_page
+    window.ctx.settings.set("overlay_mode", "rtss")
+    page.toggle_overlay()
+    assert isinstance(page.overlay, RtssOverlay) and page.overlay.isVisible()
+    assert page.overlay.last_ok is False          # không có RivaTuner trên máy kiểm thử
+    page._refresh_sources()
+    page.toggle_overlay()
+    assert not page.overlay.isVisible()
+    window.ctx.settings.set("overlay_mode", "window")
+    page.toggle_overlay()
+    assert not isinstance(page.overlay, RtssOverlay)
+    page.toggle_overlay()

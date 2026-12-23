@@ -10,6 +10,9 @@ from PySide6.QtWidgets import (
 from game_perf.ui.context import AppContext
 from game_perf.ui.overlay import ITEM_LABELS, GlobalHotkey
 
+MODES = [("auto", "Tự chọn: RivaTuner nếu đang chạy, không thì cửa sổ nổi"),
+         ("rtss", "Luôn dùng RivaTuner (hiện cả khi game toàn màn hình)"),
+         ("window", "Cửa sổ nổi của app (chỉ Borderless/Windowed)")]
 CORNERS = [("top-left", "Trên trái"), ("top-right", "Trên phải"), ("bottom-left", "Dưới trái"),
            ("bottom-right", "Dưới phải")]
 
@@ -60,6 +63,14 @@ class SettingsDialog(QDialog):
         # Lớp phủ
         w = QWidget()
         f = QFormLayout(w)
+        self.mode = QComboBox()
+        for k, label in MODES:
+            self.mode.addItem(label, k)
+        self.mode.setCurrentIndex(max(0, self.mode.findData(st.get("overlay_mode"))))
+        self.rtss_colors = QCheckBox("Tô màu chữ trên lớp phủ RivaTuner")
+        self.rtss_colors.setChecked(bool(st.get("overlay_rtss_colors")))
+        f.addRow("Cách hiện", self.mode)
+        f.addRow("", self.rtss_colors)
         self.corner = QComboBox()
         for k, label in CORNERS:
             self.corner.addItem(label, k)
@@ -70,7 +81,7 @@ class SettingsDialog(QDialog):
         self.opacity.setValue(float(st.get("overlay_opacity")))
         self.hotkey = QCheckBox(f"Bật/tắt lớp phủ bằng {GlobalHotkey.label}")
         self.hotkey.setChecked(bool(st.get("overlay_hotkey")))
-        f.addRow("Vị trí", self.corner)
+        f.addRow("Vị trí cửa sổ nổi", self.corner)
         f.addRow("Độ đậm nền", self.opacity)
         f.addRow("", self.hotkey)
         self.items = {}
@@ -139,6 +150,8 @@ class SettingsDialog(QDialog):
         values = {
             "theme": self.theme.currentData(),
             "interval_ms": self.interval.value(),
+            "overlay_mode": self.mode.currentData(),
+            "overlay_rtss_colors": self.rtss_colors.isChecked(),
             "overlay_corner": self.corner.currentData(),
             "overlay_opacity": round(self.opacity.value(), 2),
             "overlay_hotkey": self.hotkey.isChecked(),

@@ -272,6 +272,36 @@ def parse_lhm_wmi(rows: list[dict]) -> dict[str, float]:
     return out
 
 
+class RtssSource(Source):
+    """FPS do RivaTuner Statistics Server đo cho game đang mở (không cần quyền quản trị)."""
+
+    name = "FPS (RivaTuner)"
+
+    def __init__(self, preferred: str = ""):
+        self.preferred = preferred
+        self.version = ""
+
+    def start(self) -> None:
+        self.available = sys.platform == "win32"
+        self.status = "Chưa thấy RivaTuner đang chạy" if self.available else "Chỉ có trên Windows"
+
+    def read(self, snap: Snapshot) -> None:
+        from game_perf.core.monitor.rtss import RtssConnection, foreground_pid, pick_app
+        with RtssConnection.open() as mem:
+            if mem is None:
+                self.status = "Chưa thấy RivaTuner đang chạy"
+                return
+            self.version = mem.h.version_text
+            app = pick_app(mem.apps(), foreground_pid(), self.preferred)
+        if app is None:
+            self.status = f"Đang chạy (bản bộ nhớ {self.version}), chưa có game nào"
+            return
+        self.status = f"Đang đo {app.name.rsplit(chr(92), 1)[-1]}"
+        snap.fps = app.fps
+        snap.frametime = app.frametime_ms
+        snap.fps_process = app.name.rsplit("\\", 1)[-1]
+
+
 class LhmSource(Source):
     """Đọc LibreHardwareMonitor: thử web server JSON, sau đó WMI (chỉ Windows).
 

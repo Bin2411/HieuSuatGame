@@ -1,4 +1,4 @@
-# Hiệu suất game (v0.1.0)
+# Hiệu suất game (v0.2.0)
 
 App Windows theo dõi hiệu suất khi chơi game (kiểu MSI Afterburner), kèm cảnh báo nhiệt độ, dọn rác,
 quét ổ đĩa, check cấu hình game, gợi ý tinh chỉnh và quét virus bằng Microsoft Defender.
@@ -14,22 +14,45 @@ Mọi dữ liệu chỉ lưu trên máy bạn.
 
 Nếu app không mở lên, xem file `loi-khoi-dong.txt` trong thư mục dữ liệu `%APPDATA%\HieuSuatGame`.
 
-### Cài thêm 2 công cụ miễn phí (khuyên dùng)
+### Cài thêm 3 công cụ miễn phí (khuyên dùng)
 
 | Công cụ | Để làm gì | Cách cài |
 |---|---|---|
-| **PresentMon** (Intel, mã nguồn mở) | Đo FPS, thời gian khung hình, 1% thấp | Tải `PresentMon-...-x64.exe` ở trang GitHub GameTechDev/PresentMon > Releases. Trong app: menu Tệp > Mở thư mục công cụ, chép file vào đó. |
+| **RivaTuner Statistics Server (RTSS)** (miễn phí, đi kèm MSI Afterburner) | Lớp phủ hiện trên game ở **mọi chế độ, kể cả Toàn màn hình**. Đo FPS mà không cần quyền quản trị. | Xem mục "Cài RivaTuner" bên dưới. |
+| **PresentMon** (Intel, mã nguồn mở) | Đo FPS chi tiết hơn, có 1% thấp (cần quyền quản trị). Không bắt buộc nếu đã có RivaTuner. | Tải `PresentMon-...-x64.exe` ở trang GitHub GameTechDev/PresentMon > Releases. Trong app: menu Tệp > Mở thư mục công cụ, chép file vào đó. |
 | **LibreHardwareMonitor** (mã nguồn mở) | Nhiệt độ CPU, xung CPU thật, công suất CPU, điểm nóng GPU | Tải ở trang GitHub LibreHardwareMonitor > Releases, giải nén, chạy `LibreHardwareMonitor.exe` bằng quyền quản trị. Bật Options > Remote Web Server > Run (cổng 8085). App cũng đọc được qua WMI nếu không bật web server. |
 
-Không có hai công cụ này app vẫn chạy: GPU NVIDIA đọc trực tiếp qua driver (NVML), CPU và RAM qua psutil.
+Không có các công cụ này app vẫn chạy: GPU NVIDIA đọc trực tiếp qua driver (NVML), CPU và RAM qua psutil.
 Windows không cho phần mềm thường đọc nhiệt độ CPU, nên cần LibreHardwareMonitor cho ô Nhiệt độ CPU.
+
+### Cài RivaTuner (để lớp phủ hiện cả khi game toàn màn hình)
+
+1. Tải RivaTuner Statistics Server ở trang của Guru3D (nơi phát hành chính thức):
+   https://www.guru3d.com/download/rtss-rivatuner-statistics-server-download
+   Trong app có nút "Tải RivaTuner (trang chính thức)" ở tab Theo dõi. Nếu bạn đã cài MSI Afterburner
+   kèm RivaTuner thì bỏ qua bước này.
+2. Cài đặt và mở RivaTuner. Nó chạy dưới khay hệ thống (góc phải thanh taskbar).
+3. Bấm vào biểu tượng RivaTuner để mở cửa sổ của nó, kiểm tra:
+   - **Show On-Screen Display**: On.
+   - **Application detection level**: Low hoặc Medium (không để None).
+   - **Show own statistics**: Off (nếu bật, RivaTuner hiện thêm một dòng FPS riêng, trùng với app).
+   - Bấm nút bánh răng (Setup), tick **Start with Windows** để lần sau tự chạy.
+4. Mở app Hiệu suất game, tab Theo dõi, bấm **Bật lớp phủ trong game** (hoặc Ctrl+Shift+F10).
+   Bảng "Nguồn dữ liệu" sẽ ghi "Đang hiện qua RivaTuner". Vào game là thấy chữ ở góc màn hình.
+5. Muốn đổi vị trí, cỡ chữ: chỉnh trong RivaTuner (On-Screen Display position, zoom).
+   Muốn chọn mục hiện (FPS, nhiệt độ...): Cài đặt > Lớp phủ trong app.
+
+Cách hiện lớp phủ chọn trong Cài đặt > Lớp phủ: **Tự chọn** (mặc định: có RivaTuner thì dùng RivaTuner,
+không thì dùng cửa sổ nổi), **Luôn dùng RivaTuner**, hoặc **Cửa sổ nổi**. Khi có RivaTuner, ô FPS tự lấy số
+RivaTuner đo cho game đang mở; nếu bạn bật thêm PresentMon thì app dùng số của PresentMon (có 1% thấp).
+Một số game có hệ thống chống gian lận chặn RivaTuner: khi đó chuyển game sang Borderless và dùng cửa sổ nổi.
 
 ## Các tab
 
 | Tab | Có gì |
 |---|---|
 | Theo dõi | FPS và 1% thấp, tải/xung/nhiệt độ/công suất CPU và GPU, VRAM, RAM. Biểu đồ 2 phút (trỏ chuột để xem số). Bảng thấp nhất / cao nhất / trung bình. Ghi log CSV. |
-| Lớp phủ trong game | Bấm "Bật lớp phủ" hoặc **Ctrl+Shift+F10**. Hiện được trên game chạy Borderless hoặc Windowed. Game ở chế độ Toàn màn hình độc quyền sẽ che lớp phủ: chuyển game sang Borderless, hoặc dùng RivaTuner Statistics Server. Chọn vị trí và mục hiện trong Cài đặt. |
+| Lớp phủ trong game | Bấm "Bật lớp phủ" hoặc **Ctrl+Shift+F10**. Có RivaTuner: hiện ở mọi chế độ, kể cả Toàn màn hình. Không có RivaTuner: app dùng cửa sổ nổi, chỉ thấy khi game chạy Borderless hoặc Windowed. Chọn mục hiện trong Cài đặt. |
 | Nhiệt độ | Đánh giá CPU, GPU khi tải nặng và khi rảnh. Nóng thì liệt kê việc nên làm theo thứ tự: vệ sinh bụi, kiểm tra tản, thay keo, chỉnh quạt, undervolt... Ngưỡng chỉnh trong Cài đặt (mặc định CPU 85/95°C, GPU 80/87°C). |
 | Dọn rác | File tạm, bộ nhớ đệm shader DirectX/NVIDIA, trình duyệt, Discord/Steam, báo lỗi, Windows Update, Thùng rác. Bấm Quét để xem dung lượng, tick mục muốn dọn, xem danh sách file, rồi xác nhận. |
 | Quét ổ đĩa | Chọn ổ C, D... để tìm file lớn, file rác, bộ cài cũ trong Downloads, file lâu không sửa, file trùng, thư mục lớn. Chỉ đọc, bạn tự chọn file chuyển vào Thùng rác. |
@@ -77,7 +100,7 @@ Cách ra bản mới (cho người làm app): sửa `__version__` trong `src/gam
 ## Thư viện dùng
 
 PySide6 (giao diện), psutil (CPU, RAM, ổ đĩa), nvidia-ml-py (GPU NVIDIA, thư viện chính thức của NVIDIA),
-Send2Trash (chuyển vào Thùng rác). Công cụ ngoài tùy chọn: PresentMon, LibreHardwareMonitor.
+Send2Trash (chuyển vào Thùng rác). Công cụ ngoài tùy chọn: RivaTuner Statistics Server, PresentMon, LibreHardwareMonitor.
 Yêu cầu cấu hình game lấy từ API công khai của cửa hàng Steam, khi bạn bấm tìm.
 
 ## Dành cho người làm app

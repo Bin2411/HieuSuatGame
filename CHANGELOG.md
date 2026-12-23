@@ -1,5 +1,11 @@
 # Ghi chú thay đổi
 
+## v0.2.0 (23/12/2026)
+- Lớp phủ trong game qua RivaTuner Statistics Server: hiện ở mọi chế độ, kể cả Toàn màn hình độc quyền.
+  Cài đặt > Lớp phủ có 3 cách: Tự chọn, Luôn dùng RivaTuner, Cửa sổ nổi.
+- Đo FPS qua RivaTuner, không cần quyền quản trị. PresentMon vẫn dùng được và được ưu tiên khi đang chạy.
+- Nút "Tải RivaTuner (trang chính thức)" ở tab Theo dõi, README có hướng dẫn cài từng bước.
+
 ## v0.1.0 (23/12/2026)
 Bản đầu tiên.
 - Tab Theo dõi: FPS (qua PresentMon), tải và xung CPU/GPU, nhiệt độ, VRAM, RAM, công suất; biểu đồ 2 phút;

@@ -13,7 +13,8 @@ from game_perf.core.paths import logs_dir, tools_dir
 from game_perf.core.util import fmt_num
 from game_perf.ui.charts import LineChart, Series
 from game_perf.ui.context import AppContext
-from game_perf.ui.overlay import GlobalHotkey, OverlayWindow
+from game_perf.core.monitor.rtss import DOWNLOAD_URL as RTSS_URL
+from game_perf.ui.overlay import GlobalHotkey, OverlayWindow, RtssOverlay
 from game_perf.ui.pages.common import ScrollPage, button, open_url
 from game_perf.ui.widgets import MetricCard, fit_height, item, make_table, section_title, set_row, temp_color
 
@@ -80,16 +81,18 @@ class MonitorPage(ScrollPage):
         self.body.addWidget(self.sources_table)
         self.btn_get_pm = button("Tải PresentMon (trang chính thức)", lambda: open_url(DOWNLOAD_URL))
         self.btn_tools = button("Mở thư mục đặt PresentMon.exe", self._open_tools)
+        self.btn_rtss = button("Tải RivaTuner (trang chính thức)", lambda: open_url(RTSS_URL),
+                               tooltip="Để lớp phủ hiện cả khi game chạy toàn màn hình, và đo FPS không cần quyền quản trị")
         self.btn_lhm = button("Tải LibreHardwareMonitor (trang chính thức)",
                               lambda: open_url("https://github.com/LibreHardwareMonitor/LibreHardwareMonitor/releases"))
         r2 = QHBoxLayout()
-        for b in (self.btn_get_pm, self.btn_tools, self.btn_lhm):
+        for b in (self.btn_rtss, self.btn_lhm, self.btn_get_pm, self.btn_tools):
             r2.addWidget(b)
         r2.addStretch()
         self.body.addLayout(r2)
         self.body.addStretch()
 
-        self.overlay: OverlayWindow | None = None
+        self.overlay: OverlayWindow | RtssOverlay | None = None
         self.hotkey = GlobalHotkey(self)
         self.hotkey.triggered.connect(self.toggle_overlay)
         if s.get("overlay_hotkey"):
@@ -155,7 +158,13 @@ class MonitorPage(ScrollPage):
             pm_status = "Đã dừng"
         rows.append(("FPS (PresentMon)", pm_status))
         if self.overlay is not None:
-            rows.append(("Lớp phủ trong game", "Đang hiện" if self.overlay.isVisible() else "Đang ẩn"))
+            if isinstance(self.overlay, RtssOverlay):
+                state = ("Đang hiện qua RivaTuner" if self.overlay.last_ok else
+                         "Đang chờ RivaTuner (hãy mở RivaTuner)") if self.overlay.isVisible() else "Đang ẩn"
+            else:
+                state = "Đang hiện (cửa sổ nổi, chỉ thấy khi game ở Borderless/Windowed)" if self.overlay.isVisible() \
+                    else "Đang ẩn"
+            rows.append(("Lớp phủ trong game", state))
         if self.ctx.monitor.log_path:
             rows.append(("Ghi log", str(self.ctx.monitor.log_path)))
         self.sources_table.setRowCount(len(rows))
@@ -200,19 +209,31 @@ class MonitorPage(ScrollPage):
         self.btn_fps.setText("■  Dừng đo FPS")
         self._refresh_sources()
 
-    def toggle_overlay(self) -> None:
+    def _make_overlay(self):
         st = self.ctx.settings
-        if self.overlay is None:
-            self.overlay = OverlayWindow(st.get("overlay_items"), st.get("overlay_corner"), st.get("overlay_opacity"))
-        if self.overlay.isVisible():
+        mode = st.get("overlay_mode")
+        use_rtss = mode == "rtss" or (mode == "auto" and RtssOverlay.rtss_running())
+        if use_rtss:
+            return RtssOverlay(st.get("overlay_items"), bool(st.get("overlay_rtss_colors")))
+        return OverlayWindow(st.get("overlay_items"), st.get("overlay_corner"), st.get("overlay_opacity"))
+
+    def toggle_overlay(self) -> None:
+        if self.overlay is not None and self.overlay.isVisible():
             self.overlay.hide()
             self.btn_overlay.setText("🖵  Bật lớp phủ trong game")
-        else:
-            latest = self.ctx.latest()
-            if latest:
-                self.overlay.update_snapshot(latest)
-            self.overlay.show()
-            self.btn_overlay.setText("🖵  Tắt lớp phủ")
+            self._refresh_sources()
+            return
+        # Chọn lại cách hiện mỗi lần bật: RivaTuner có thể vừa được mở hoặc tắt.
+        if self.overlay is not None:
+            self.overlay.close()
+        self.overlay = self._make_overlay()
+        self.overlay.show()
+        latest = self.ctx.latest()
+        if latest:
+            self.overlay.update_snapshot(latest)
+        self.btn_overlay.setText("🖵  Tắt lớp phủ")
+        if isinstance(self.overlay, OverlayWindow) and self.ctx.settings.get("overlay_mode") == "auto" and not self.ctx.demo:
+            self.ctx.bridge.status_message.emit("Chưa thấy RivaTuner: dùng cửa sổ nổi, chỉ hiện khi game ở Borderless/Windowed.")
         self._refresh_sources()
 
     def toggle_log(self) -> None:
@@ -238,10 +259,13 @@ class MonitorPage(ScrollPage):
     def apply_settings(self) -> None:
         st = self.ctx.settings
         self.ctx.monitor.fps_process = st.get("fps_process")
+        for s in self.ctx.monitor.sources:
+            if hasattr(s, "preferred"):
+                s.preferred = st.get("fps_process")
         if self.overlay is not None:
             vis = self.overlay.isVisible()
             self.overlay.close()
-            self.overlay = OverlayWindow(st.get("overlay_items"), st.get("overlay_corner"), st.get("overlay_opacity"))
+            self.overlay = self._make_overlay()
             if vis:
                 self.overlay.show()
         if st.get("overlay_hotkey"):

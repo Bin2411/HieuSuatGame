@@ -12,7 +12,7 @@ from typing import Callable, Optional
 
 from game_perf.core.monitor.models import METRICS, Snapshot, metric_value
 from game_perf.core.monitor.presentmon import FrameStats, PresentMonRunner, find_presentmon
-from game_perf.core.monitor.sources import LhmSource, NvmlSource, PsutilSource, Source
+from game_perf.core.monitor.sources import LhmSource, NvmlSource, PsutilSource, RtssSource, Source
 
 
 class MetricStats:
@@ -89,11 +89,12 @@ class Monitor:
                     s.read(snap)
                 except Exception as exc:
                     s.status = f"Lỗi khi đọc: {exc.__class__.__name__}"
-        if snap.fps is None:
-            proc = self.frame_stats.pick_process(self.fps_process)
-            if proc:
-                snap.fps, snap.frametime, snap.fps_low1 = self.frame_stats.stats(proc)
-                snap.fps_process = proc
+        # PresentMon (nếu đang chạy) cho số chi tiết hơn, kể cả 1% thấp: ưu tiên hơn số của RivaTuner.
+        proc = self.frame_stats.pick_process(self.fps_process)
+        if proc:
+            fps, ft, low = self.frame_stats.stats(proc)
+            if fps is not None:
+                snap.fps, snap.frametime, snap.fps_low1, snap.fps_process = fps, ft, low, proc
         return snap
 
     def _loop(self) -> None:
@@ -165,4 +166,5 @@ def default_sources(settings, demo: bool = False) -> list[Source]:
         NvmlSource(),
         LhmSource(settings.get("lhm_url"), settings.get("lhm_wmi")),
         PsutilSource(),
+        RtssSource(settings.get("fps_process")),
     ]

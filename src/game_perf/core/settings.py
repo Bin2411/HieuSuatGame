@@ -17,6 +17,8 @@ DEFAULTS: dict[str, Any] = {
     "gpu_warn": 80, "gpu_crit": 87,
     "cpu_idle_warn": 60, "gpu_idle_warn": 55,
     # Lớp phủ trong game
+    "overlay_mode": "auto",        # auto: dùng RivaTuner nếu đang chạy, không thì cửa sổ nổi
+    "overlay_rtss_colors": True,
     "overlay_corner": "top-left",
     "overlay_opacity": 0.85,
     "overlay_hotkey": True,

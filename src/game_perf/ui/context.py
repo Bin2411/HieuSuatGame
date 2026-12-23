@@ -21,6 +21,7 @@ class Bridge(QObject):
     snapshot = Signal(object)
     spec_changed = Signal()
     open_tuning_for = Signal(str)  # id game
+    status_message = Signal(str)
 
 
 @dataclass

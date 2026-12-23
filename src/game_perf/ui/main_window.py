@@ -66,6 +66,7 @@ class MainWindow(QMainWindow):
             self.tabs.addTab(page, label)
         self.tabs.currentChanged.connect(self._on_tab)
         ctx.bridge.open_tuning_for.connect(self._open_tuning)
+        ctx.bridge.status_message.connect(lambda m: self.statusBar().showMessage(m, 10000))
         self._build_menu()
         admin = "Có" if is_admin() else "Không (đo FPS và một số mục dọn rác cần quyền này)"
         self.statusBar().showMessage(f"Quyền quản trị: {admin}")
@@ -129,7 +130,7 @@ class MainWindow(QMainWindow):
             self, APP_NAME,
             f"<b>{APP_NAME}</b> v{__version__}<br>Theo dõi hiệu suất chơi game, nhiệt độ, dọn rác, check cấu hình game.<br>"
             "Dùng thư viện mã nguồn mở: PySide6, psutil, nvidia-ml-py, Send2Trash. "
-            "Công cụ ngoài tùy chọn: PresentMon (Intel), LibreHardwareMonitor."))
+            "Công cụ ngoài tùy chọn: RivaTuner Statistics Server, PresentMon (Intel), LibreHardwareMonitor."))
         m.addAction(act)
 
     # ----- theme -----

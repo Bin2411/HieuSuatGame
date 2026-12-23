@@ -39,6 +39,46 @@ def overlay_lines(s: Snapshot, items: list[str]) -> list[tuple[str, str]]:
     return [(ITEM_LABELS[k], values[k]) for k in items if k in values]
 
 
+class RtssOverlay:
+    """Lớp phủ qua RivaTuner: ghi chữ vào ô OSD của RTSS mỗi lần đo. Hiện được cả khi game toàn màn hình."""
+
+    def __init__(self, items: list[str], colors: bool = True):
+        self.items = items
+        self.colors = colors
+        self.active = False
+        self.last_ok = False
+
+    @staticmethod
+    def rtss_running() -> bool:
+        from game_perf.core.monitor.rtss import RtssConnection
+        return RtssConnection.available()
+
+    def show(self) -> None:
+        self.active = True
+
+    def update_snapshot(self, s: Snapshot) -> bool:
+        if not self.active:
+            return False
+        from game_perf.core.monitor.rtss import RtssConnection, osd_text
+        with RtssConnection.open() as mem:
+            self.last_ok = bool(mem is not None and mem.write_osd(osd_text(overlay_lines(s, self.items), self.colors)))
+        return self.last_ok
+
+    def hide(self) -> None:
+        self.active = False
+        from game_perf.core.monitor.rtss import RtssConnection
+        with RtssConnection.open() as mem:
+            if mem is not None:
+                mem.release_osd()
+
+    def isVisible(self) -> bool:  # noqa: N802 (cùng tên với QWidget để dùng chung)
+        return self.active
+
+    def close(self) -> None:
+        if self.active:
+            self.hide()
+
+
 class OverlayWindow(QWidget):
     def __init__(self, items: list[str], corner: str = "top-left", opacity: float = 0.85):
         flags = (Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint | Qt.Tool | Qt.WindowTransparentForInput
