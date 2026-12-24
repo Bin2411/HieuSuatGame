@@ -67,6 +67,11 @@ Một số game có hệ thống chống gian lận chặn RivaTuner: khi đó c
   Riêng mục "Thùng rác" là xóa hẳn, mặc định không tick.
 - App từ chối xóa trong Windows, Program Files, ProgramData, gốc ổ đĩa, thư mục người dùng, file hệ thống
   (pagefile.sys, hiberfil.sys...) và chính thư mục của app. Dọn rác chỉ xóa được bên trong thư mục của mục dọn đó.
+- File thuộc game (Steam, Epic, GOG, Xbox, EA, Ubisoft..., ở mọi ổ) và phần mềm đã cài không được đề xuất và không
+  xóa được, kể cả khi trùng nội dung với file khác. File .dll, .exe, .sys, .pak, .assets... không bao giờ được tự chọn
+  là bản trùng.
+- Mỗi file bị xóa được ghi lại (thời gian, đường dẫn, dung lượng, bản được giữ lại) trong
+  `%APPDATA%\HieuSuatGame\nhat_ky_xoa`. Mở bằng nút **Nhật ký xóa** ở tab Quét ổ đĩa.
 - File đang được dùng sẽ được bỏ qua và báo lại.
 
 ## Ước lượng "chơi tốt ở mức nào" tính ra sao

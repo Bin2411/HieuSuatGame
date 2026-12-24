@@ -1,6 +1,7 @@
 """Quét ổ đĩa (C, D...) tìm: thư mục/file lớn, file rác, bộ cài cũ, file trùng, file lâu không dùng.
 
 Chỉ đọc, không xóa. Bỏ qua thư mục hệ thống (Windows, Program Files, ProgramData, AppData...).
+Thư mục game và phần mềm đã cài chỉ được cộng dung lượng, không file nào bên trong được đề xuất.
 Kết quả để người dùng xem và tự chọn file chuyển vào Thùng rác."""
 
 from __future__ import annotations
@@ -15,6 +16,7 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 from typing import Callable, Optional
 
+from game_perf.core.cleanup import installed
 from game_perf.core.cleanup.safety import is_deletable, skip_dir_in_scan
 
 JUNK_PATTERNS = ("*.tmp", "*.temp", "~$*", "*.dmp", "*.old", "*.bak", "*.chk", "thumbs.db", "*.crdownload",
@@ -48,6 +50,7 @@ class DiskScanResult:
     installers: list[FileItem] = field(default_factory=list)
     stale: list[FileItem] = field(default_factory=list)
     duplicates: list[list[FileItem]] = field(default_factory=list)
+    protected_files: int = 0    # file thuộc game, phần mềm đã cài: không đề xuất
     errors: int = 0
     cancelled: bool = False
     seconds: float = 0.0
@@ -75,6 +78,11 @@ def _match(name: str, patterns) -> Optional[str]:
         if fnmatch.fnmatch(low, pat):
             return pat
     return None
+
+
+def _is_junction(st: os.stat_result) -> bool:
+    """Junction của Windows: đi vào sẽ thấy cùng một file hai lần và tưởng là bản trùng."""
+    return getattr(st, "st_reparse_tag", 0) == 0xA0000003
 
 
 def _in_downloads(path: str) -> bool:
@@ -108,7 +116,10 @@ def find_duplicates(candidates: dict[int, list[FileItem]], cancel: threading.Eve
         if progress and i % 20 == 0:
             progress(90 + int(i * 9 / max(1, len(sizes))), "Đang so sánh file trùng")
         by_quick: dict[str, list[FileItem]] = defaultdict(list)
-        for it in candidates[size]:
+        items = [it for it in candidates[size] if is_deletable(it.path)]
+        if len(items) < 2:
+            continue
+        for it in items:
             q = quick_hash(it.path, size)
             if q:
                 by_quick[q].append(it)
@@ -132,6 +143,7 @@ def scan(roots: list[str], opts: ScanOptions | None = None, cancel: threading.Ev
     opts = opts or ScanOptions()
     now = time.time() if now is None else now
     t0 = time.time()
+    installed.clear_cache()
     res = DiskScanResult(list(roots))
     big_heap: list[tuple[int, str, float]] = []
     folder_sizes: dict[str, int] = defaultdict(int)
@@ -144,61 +156,73 @@ def scan(roots: list[str], opts: ScanOptions | None = None, cancel: threading.Ev
     for root in roots:
         root = os.path.abspath(root)
         root_depth = root.rstrip("\\/").count(os.sep)
-        stack = [root]
+        stack = [(root, installed.protected_reason(root) is not None)]
         while stack:
             if cancel is not None and cancel.is_set():
                 res.cancelled = True
                 break
-            d = stack.pop()
+            d, protected = stack.pop()
             try:
-                it = os.scandir(d)
+                with os.scandir(d) as it:
+                    entries = list(it)
             except OSError:
                 res.errors += 1
                 continue
-            with it:
-                for e in it:
-                    try:
-                        if e.is_symlink():
-                            continue
-                        if e.is_dir(follow_symlinks=False):
-                            if not skip_dir_in_scan(e.path):
-                                stack.append(e.path)
-                            continue
-                        st = e.stat(follow_symlinks=False)
-                    except OSError:
-                        res.errors += 1
+            dirs: list[str] = []
+            files: list[tuple[os.DirEntry, os.stat_result]] = []
+            for e in entries:
+                try:
+                    if e.is_symlink():
                         continue
-                    size, mtime = st.st_size, st.st_mtime
-                    path = e.path
-                    res.files_seen += 1
-                    res.bytes_seen += size
-                    # cộng dung lượng cho thư mục ở độ sâu 1..folder_depth
-                    rel_parts = os.path.dirname(path)[len(root):].strip("\\/").split(os.sep)
-                    for depth in range(1, opts.folder_depth + 1):
-                        if len(rel_parts) >= depth and rel_parts[0]:
-                            folder_sizes[os.path.join(root, *rel_parts[:depth])] += size
-                    if size >= big_b:
-                        heapq.heappush(big_heap, (size, path, mtime))
-                        if len(big_heap) > opts.top_n:
-                            heapq.heappop(big_heap)
-                    pat = _match(e.name, JUNK_PATTERNS)
-                    if pat:
-                        res.junk.append(FileItem(path, size, mtime, JUNK_LABELS.get(pat, "File rác")))
-                    elif _match(e.name, LOG_PATTERNS) and now - mtime > opts.log_days * 86400:
-                        res.junk.append(FileItem(path, size, mtime, JUNK_LABELS["*.log"]))
-                    elif _in_downloads(path) and e.name.lower().endswith(INSTALLER_EXT) \
-                            and now - mtime > opts.installer_days * 86400:
-                        res.installers.append(FileItem(path, size, mtime, "Bộ cài / file nén cũ trong Downloads"))
-                    elif size >= stale_b and now - mtime > stale_s:
-                        res.stale.append(FileItem(path, size, mtime, f"Không sửa từ {opts.stale_days} ngày"))
-                    if size >= dup_b:
-                        dup_cand[size].append(FileItem(path, size, mtime))
-                    if progress and res.files_seen % 5000 == 0:
-                        progress(min(89, 5 + res.files_seen // 20000), f"Đã xem {res.files_seen:,} file".replace(",", "."))
+                    st = e.stat(follow_symlinks=False)
+                    if not e.is_dir(follow_symlinks=False):
+                        files.append((e, st))
+                    elif not _is_junction(st):
+                        dirs.append(e.name)
+                except OSError:
+                    res.errors += 1
+            if not protected:
+                protected = installed.looks_like_app(d, (e.name for e, _ in files), dirs)
+            for name in dirs:
+                sub = os.path.join(d, name)
+                if not skip_dir_in_scan(sub):
+                    stack.append((sub, protected or installed.library_reason(sub) is not None))
+            for e, st in files:
+                size, mtime = st.st_size, st.st_mtime
+                path = e.path
+                res.files_seen += 1
+                res.bytes_seen += size
+                # cộng dung lượng cho thư mục ở độ sâu 1..folder_depth
+                rel_parts = os.path.dirname(path)[len(root):].strip("\\/").split(os.sep)
+                for depth in range(1, opts.folder_depth + 1):
+                    if len(rel_parts) >= depth and rel_parts[0]:
+                        folder_sizes[os.path.join(root, *rel_parts[:depth])] += size
+                if progress and res.files_seen % 5000 == 0:
+                    progress(min(89, 5 + res.files_seen // 20000), f"Đã xem {res.files_seen:,} file".replace(",", "."))
+                if protected:
+                    res.protected_files += 1
+                    continue
+                if size >= big_b:
+                    heapq.heappush(big_heap, (size, path, mtime))
+                    if len(big_heap) > opts.top_n:
+                        heapq.heappop(big_heap)
+                pat = _match(e.name, JUNK_PATTERNS)
+                if pat:
+                    res.junk.append(FileItem(path, size, mtime, JUNK_LABELS.get(pat, "File rác")))
+                elif _match(e.name, LOG_PATTERNS) and now - mtime > opts.log_days * 86400:
+                    res.junk.append(FileItem(path, size, mtime, JUNK_LABELS["*.log"]))
+                elif _in_downloads(path) and e.name.lower().endswith(INSTALLER_EXT) \
+                        and now - mtime > opts.installer_days * 86400:
+                    res.installers.append(FileItem(path, size, mtime, "Bộ cài / file nén cũ trong Downloads"))
+                elif size >= stale_b and now - mtime > stale_s:
+                    res.stale.append(FileItem(path, size, mtime, f"Không sửa từ {opts.stale_days} ngày"))
+                if size >= dup_b:
+                    dup_cand[size].append(FileItem(path, size, mtime))
         if res.cancelled:
             break
 
-    res.big_files = [FileItem(p, s, m, "File lớn") for s, p, m in sorted(big_heap, reverse=True)]
+    res.big_files = [FileItem(p, s, m, "File lớn") for s, p, m in sorted(big_heap, reverse=True)
+                     if is_deletable(p)]
     res.folders = heapq.nlargest(opts.top_n, folder_sizes.items(), key=lambda kv: kv[1])
     res.junk = [f for f in res.junk if is_deletable(f.path)]
     res.installers = [f for f in res.installers if is_deletable(f.path)]

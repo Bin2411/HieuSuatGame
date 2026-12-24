@@ -10,7 +10,9 @@ from PySide6.QtWidgets import (
     QHBoxLayout, QLabel, QMessageBox, QProgressBar, QSpinBox, QTableWidget, QTabWidget, QVBoxLayout, QWidget,
 )
 
+from game_perf.core.cleanup import journal
 from game_perf.core.cleanup.disk_scan import DiskScanResult, FileItem, ScanOptions, list_drives, scan
+from game_perf.core.cleanup.installed import is_program_file
 from game_perf.core.cleanup.remover import remove_paths
 from game_perf.core.util import fmt_bytes
 from game_perf.ui.context import AppContext
@@ -60,7 +62,8 @@ class DiskPage(ScrollPage):
         opt.addWidget(self.btn_stop)
         opt.addStretch()
         self.body.addLayout(opt)
-        self.state = QLabel("Quét chỉ đọc, không xóa gì. Bỏ qua Windows, Program Files, ProgramData và AppData.")
+        self.state = QLabel("Quét chỉ đọc, không xóa gì. Bỏ qua Windows, Program Files, ProgramData, AppData "
+                            "và mọi file thuộc game, phần mềm đã cài.")
         self.body.addWidget(self.state)
 
         self.tabs = AnimatedTabWidget()
@@ -86,9 +89,11 @@ class DiskPage(ScrollPage):
         self.btn_none = button("Bỏ chọn", lambda: self._check_all(False))
         self.btn_dups = button("Chọn bản trùng (giữ bản cũ nhất)", self._select_dups)
         self.btn_open = button("📂  Mở vị trí", self._open_selected)
+        self.btn_journal = button("📜  Nhật ký xóa", self.open_journal)
         self.btn_trash = button("🗑  Chuyển file đã chọn vào Thùng rác", self.trash_selected, primary=True)
         for b in (self.btn_all, self.btn_none, self.btn_dups, self.btn_open):
             act.addWidget(b)
+        act.addWidget(self.btn_journal)
         act.addStretch()
         act.addWidget(self.btn_trash)
         self.body.addLayout(act)
@@ -165,7 +170,8 @@ class DiskPage(ScrollPage):
         status = "Đã dừng giữa chừng. " if res.cancelled else ""
         self.state.setText(
             f"{status}Đã xem {res.files_seen:,} file ({fmt_bytes(res.bytes_seen)}) trong {res.seconds:.0f} giây. "
-            f"File rác: {fmt_bytes(junk_size)}. File trùng thừa: {fmt_bytes(res.duplicate_waste)}.".replace(",", "."))
+            f"File rác: {fmt_bytes(junk_size)}. File trùng thừa: {fmt_bytes(res.duplicate_waste)}. "
+            f"Không đề xuất {res.protected_files:,} file thuộc game, phần mềm đã cài.".replace(",", "."))
         self._fill("big_files", res.big_files)
         self._fill("junk", res.junk)
         self._fill("installers", res.installers)
@@ -203,19 +209,40 @@ class DiskPage(ScrollPage):
             b.setVisible(key != "folders")
 
     def _check_all(self, on: bool) -> None:
-        t = self.tables[self._current_key()]
+        key = self._current_key()
+        t = self.tables[key]
         for r in range(t.rowCount()):
             it = t.item(r, 0)
             if it.flags() & Qt.ItemIsUserCheckable:
-                it.setCheckState(Qt.Checked if on else Qt.Unchecked)
+                # File chương trình, dữ liệu game: phải tự tick từng file (trừ bộ cài trong Downloads).
+                pick = on and (key == "installers" or not is_program_file(it.data(Qt.UserRole)))
+                it.setCheckState(Qt.Checked if pick else Qt.Unchecked)
 
     def _select_dups(self) -> None:
         t = self.tables["duplicates"]
         seen: set[str] = set()
         for r in range(t.rowCount()):  # mỗi nhóm đã xếp bản cũ nhất lên đầu
             grp = t.item(r, 1).text()
-            t.item(r, 0).setCheckState(Qt.Checked if grp in seen else Qt.Unchecked)
+            it = t.item(r, 0)
+            pick = grp in seen and not is_program_file(it.data(Qt.UserRole))
+            it.setCheckState(Qt.Checked if pick else Qt.Unchecked)
             seen.add(grp)
+
+    def _kept_copies(self) -> dict[str, str]:
+        """File trùng đang tick -> bản được giữ lại (bản đầu tiên không tick trong nhóm)."""
+        t = self.tables["duplicates"]
+        groups: dict[str, list] = {}
+        for r in range(t.rowCount()):
+            groups.setdefault(t.item(r, 1).text(), []).append(t.item(r, 0))
+        kept = {}
+        for items in groups.values():
+            keep = next((i.data(Qt.UserRole) for i in items if i.checkState() != Qt.Checked), None)
+            if keep:
+                kept.update({i.data(Qt.UserRole): keep for i in items if i.checkState() == Qt.Checked})
+        return kept
+
+    def open_journal(self) -> None:
+        open_url_local(str(journal.journal_dir()))
 
     def _open_selected(self) -> None:
         t = self.tables[self._current_key()]
@@ -248,13 +275,15 @@ class DiskPage(ScrollPage):
                 QMessageBox.warning(self, "File trùng", "Có nhóm bạn đã chọn hết mọi bản. Hãy để lại ít nhất một bản.")
                 return
         paths = [c[0] for c in chosen]
+        kept = self._kept_copies() if key == "duplicates" else None
         sizes = {f.path: f.size for f in self._all_items()}
         total = sum(sizes.get(p, 0) for p in paths)
         label = dict(TABS)[key]
         dlg = ConfirmDeleteDialog("Chuyển vào Thùng rác", [(label, len(paths), total)], paths, parent=self)
         if not dlg.exec():
             return
-        run_task(lambda prog: remove_paths(paths, permanently=False, progress=prog),
+        run_task(lambda prog: remove_paths(paths, permanently=False, progress=prog, kept=kept,
+                                           source=f"Quét ổ đĩa > {label}"),
                  lambda res: self._on_removed(res, key), self._on_error,
                  overlay=self.overlay, message="Đang chuyển vào Thùng rác...", with_progress=True)
 

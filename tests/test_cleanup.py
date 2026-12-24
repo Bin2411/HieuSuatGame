@@ -9,11 +9,15 @@ from game_perf.core.cleanup.safety import UnsafePath, check_deletable
 from game_perf.core.cleanup.targets import TARGETS, Target
 
 
+# File hệ thống có thật trên từng hệ điều hành (chỉ để kiểm tra app từ chối, không xóa).
+SYSTEM_FILE = os.path.join(os.environ["WINDIR"], "System32", "notepad.exe") if os.name == "nt" else "/usr/bin/python3"
+
+
 def test_safety_blocks_system_and_roots(tmp_path):
     with pytest.raises(UnsafePath):
         check_deletable("/")
     with pytest.raises(UnsafePath):
-        check_deletable("/usr/bin/python3")
+        check_deletable(SYSTEM_FILE)
     with pytest.raises(UnsafePath):
         check_deletable(tmp_path / "pagefile.sys")
     with pytest.raises(UnsafePath):
@@ -43,9 +47,9 @@ def test_remove_paths_uses_trash_and_skips_unsafe(tmp_path):
     a = tmp_path / "a.tmp"
     a.write_bytes(b"12345")
     trashed = []
-    res = remove_paths([str(a), "/usr/bin/python3"], trash=trashed.append)
+    res = remove_paths([str(a), SYSTEM_FILE], trash=trashed.append)
     assert trashed == [str(a)] and res.removed == 1 and res.freed == 5
-    assert res.skipped and res.skipped[0][0] == "/usr/bin/python3"
+    assert res.skipped and res.skipped[0][0] == SYSTEM_FILE
     b = tmp_path / "b.tmp"
     b.write_bytes(b"1")
     res = remove_paths([str(b)], permanently=True)

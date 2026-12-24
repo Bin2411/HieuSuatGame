@@ -10,6 +10,7 @@ import time
 from dataclasses import dataclass, field
 from typing import Callable, Optional
 
+from game_perf.core.cleanup import journal
 from game_perf.core.cleanup.remover import RemoveResult, remove_paths
 from game_perf.core.cleanup.safety import is_deletable
 from game_perf.core.cleanup.targets import TARGETS, Target
@@ -98,13 +99,25 @@ def clean(scans: list[TargetScan], permanently_cache: bool = False,
         if progress:
             progress(int(i * 100 / max(1, len(scans))), f"Đang dọn: {sc.target.name}")
         if sc.target.special == "recycle_bin":
-            if empty_recycle_bin():
-                total.removed += sc.count
-                total.freed += sc.size
-            else:
+            try:
+                log = journal.DeleteJournal(sc.target.name)
+            except OSError:
+                total.skipped.append(("Thùng rác", "Không ghi được nhật ký xóa nên chưa dọn"))
+                continue
+            with log:
+                emptied = empty_recycle_bin()
+                if emptied:
+                    total.removed += sc.count
+                    total.freed += sc.size
+                    try:
+                        log.record("Thùng rác", sc.size, journal.EMPTY_BIN, count=sc.count)
+                    except OSError:
+                        total.skipped.append(("Thùng rác", "Đã dọn nhưng không ghi được nhật ký xóa"))
+            if not emptied:
                 total.skipped.append(("Thùng rác", "Không dọn được"))
             continue
-        r = remove_paths(sc.files, permanently=permanently_cache and sc.target.is_cache, allowed_roots=sc.roots)
+        r = remove_paths(sc.files, permanently=permanently_cache and sc.target.is_cache, allowed_roots=sc.roots,
+                         source=sc.target.name)
         total.removed += r.removed
         total.freed += r.freed
         total.skipped += r.skipped

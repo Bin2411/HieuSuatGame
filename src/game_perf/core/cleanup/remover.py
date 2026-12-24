@@ -1,4 +1,5 @@
-"""Xóa file: mặc định chuyển vào Thùng rác (thư viện Send2Trash), có thể xóa hẳn."""
+"""Xóa file: mặc định chuyển vào Thùng rác (thư viện Send2Trash), có thể xóa hẳn.
+Mỗi file bị xóa đều được ghi vào nhật ký (journal.py)."""
 
 from __future__ import annotations
 
@@ -7,6 +8,7 @@ import shutil
 from dataclasses import dataclass, field
 from typing import Callable
 
+from game_perf.core.cleanup import installed, journal
 from game_perf.core.cleanup.safety import UnsafePath, check_deletable
 
 
@@ -40,8 +42,27 @@ def _trash(path: str) -> None:
 
 def remove_paths(paths: list[str], permanently: bool = False, allowed_roots: list[str] | None = None,
                  progress: Callable[[int, str], None] | None = None,
-                 trash: Callable[[str], None] | None = None) -> RemoveResult:
+                 trash: Callable[[str], None] | None = None, kept: dict[str, str] | None = None,
+                 source: str = "") -> RemoveResult:
+    """kept: với file trùng, file bị xóa -> bản được giữ lại. source: tên tab/mục, ghi vào nhật ký."""
     res = RemoveResult()
+    if not paths:
+        return res
+    try:
+        log = journal.DeleteJournal(source)
+    except OSError as exc:
+        why = f"Không ghi được nhật ký xóa nên chưa xóa ({exc.strerror or exc})"
+        res.skipped = [(p, why) for p in paths]
+        return res
+    with log:
+        _remove_all(res, log, paths, permanently, allowed_roots, progress, trash, kept or {})
+    return res
+
+
+def _remove_all(res: RemoveResult, log: journal.DeleteJournal, paths: list[str], permanently: bool,
+                allowed_roots: list[str] | None, progress: Callable[[int, str], None] | None,
+                trash: Callable[[str], None] | None, kept: dict[str, str]) -> None:
+    installed.clear_cache()
     trash = trash or _trash
     total = len(paths)
     for i, p in enumerate(paths):
@@ -53,6 +74,10 @@ def remove_paths(paths: list[str], permanently: bool = False, allowed_roots: lis
             res.skipped.append((p, str(exc)))
             continue
         if not os.path.lexists(p):
+            continue
+        keep = kept.get(p)
+        if keep is not None and not os.path.isfile(keep):
+            res.skipped.append((p, f"Bản được giữ lại không còn: {keep}"))
             continue
         size = _size(p)
         try:
@@ -70,4 +95,11 @@ def remove_paths(paths: list[str], permanently: bool = False, allowed_roots: lis
             res.skipped.append((p, reason))
         except Exception as exc:  # send2trash có thể ném lỗi riêng
             res.skipped.append((p, str(exc)))
-    return res
+        else:
+            try:
+                log.record(p, size, journal.PERMANENT if permanently else journal.TRASH, keep)
+            except OSError as exc:
+                why = f"Không ghi được nhật ký xóa ({exc.strerror or exc})"
+                res.skipped.append((p, f"Đã xóa nhưng chưa ghi lại. {why}"))
+                res.skipped += [(q, f"Chưa xóa. {why}") for q in paths[i + 1:]]
+                return

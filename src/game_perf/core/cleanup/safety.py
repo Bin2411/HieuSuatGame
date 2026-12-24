@@ -1,7 +1,8 @@
 """Chặn mọi thao tác xóa vào chỗ quan trọng của hệ thống.
 
 Mọi lệnh xóa của app đều đi qua check_deletable(). Dọn rác chỉ được xóa trong các thư mục
-của mục dọn tương ứng (allowed_roots); quét ổ đĩa không được xóa trong thư mục hệ thống."""
+của mục dọn tương ứng (allowed_roots); quét ổ đĩa không được xóa trong thư mục hệ thống.
+Thư viện game và phần mềm đã cài cũng bị chặn, xem installed.py."""
 
 from __future__ import annotations
 
@@ -9,6 +10,7 @@ import os
 import sys
 from pathlib import Path, PureWindowsPath
 
+from game_perf.core.cleanup import installed
 from game_perf.core.util import expand
 
 IS_WINDOWS = sys.platform == "win32"
@@ -31,9 +33,7 @@ class UnsafePath(ValueError):
     pass
 
 
-def _norm(p: str | Path) -> str:
-    s = os.path.normcase(os.path.abspath(str(p)))
-    return s.rstrip("\\/") if len(s) > 3 else s
+_norm = installed.norm
 
 
 def _is_under(path: str, root: str) -> bool:
@@ -101,6 +101,15 @@ def check_deletable(path: str | Path, allowed_roots: list[str] | None = None) ->
     parts = [x.lower() for x in Path(p).parts]
     if any(x in PROTECTED_DIR_NAMES for x in parts[1:2]):
         raise UnsafePath(f"Thư mục hệ thống, không xóa: {path}")
+    # Xét cả đường dẫn thật, phòng khi đi qua junction trỏ vào thư mục game.
+    for q in dict.fromkeys((p, installed.real_path(p))):
+        # Mục dọn rác chỉ dọn thư mục bộ nhớ đệm đã biết, nên không cần đoán theo dấu hiệu
+        # (bộ cài giải nén trong %TEMP% trông rất giống phần mềm đã cài).
+        why = installed.protected_reason(q) if allowed_roots is None else installed.library_reason(q)
+        if why:
+            raise UnsafePath(f"{why}, không xóa: {path}")
+        if installed.contains_library(q):
+            raise UnsafePath(f"Bên trong có game hoặc phần mềm đã cài, không xóa: {path}")
 
 
 def is_deletable(path: str | Path, allowed_roots: list[str] | None = None) -> bool:
@@ -119,6 +128,4 @@ def skip_dir_in_scan(path: str) -> bool:
         return True
     if any(_is_under(p, r) for r in protected_roots()):
         return True
-    low = p.lower()
-    return any(seg in low for seg in (os.sep + "appdata" + os.sep, os.sep + ".git" + os.sep, os.sep + "node_modules" + os.sep)) \
-        or low.endswith((os.sep + "appdata", os.sep + ".git"))
+    return parts[-1] in ("appdata", ".git", "node_modules")

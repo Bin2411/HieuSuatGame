@@ -1,5 +1,16 @@
 # Ghi chú thay đổi
 
+## v0.2.2 (25/12/2026)
+- Sửa lỗi nghiêm trọng ở tab Quét ổ đĩa: "Chọn bản trùng" có thể chọn cả file của game (vd hai game có cùng một
+  file .dll), xóa đi thì game không chạy được.
+- File thuộc game (Steam, Epic, GOG, Xbox, EA, Ubisoft..., ở mọi ổ) và phần mềm đã cài không còn được đề xuất ở bất kỳ
+  mục nào, và app từ chối xóa. "Thư mục lớn" vẫn tính dung lượng của game.
+- File .dll, .exe, .sys, .pak, .assets và tương tự không bao giờ được tự chọn là bản trùng. "Chọn tất cả" cũng bỏ qua
+  chúng, trừ mục Bộ cài cũ.
+- Thư mục liên kết (junction) không còn bị quét hai lần rồi báo nhầm là file trùng.
+- Trước khi xóa bản trùng, app kiểm tra bản được giữ lại vẫn còn.
+- Thêm nhật ký xóa: thời gian, đường dẫn, dung lượng, bản được giữ lại. Mở bằng nút "Nhật ký xóa" ở tab Quét ổ đĩa.
+
 ## v0.2.1 (24/12/2026)
 - Tab Theo dõi: nút "Tải ..." không còn hiện khi công cụ đã có trên máy. Có mà chưa chạy thì đổi thành
   "Mở RivaTuner" / "Mở LibreHardwareMonitor", đang chạy thì ẩn.
