@@ -1,4 +1,4 @@
-# Hiệu suất game (v0.2.0)
+# Hiệu suất game (v0.2.1)
 
 App Windows theo dõi hiệu suất khi chơi game (kiểu MSI Afterburner), kèm cảnh báo nhiệt độ, dọn rác,
 quét ổ đĩa, check cấu hình game, gợi ý tinh chỉnh và quét virus bằng Microsoft Defender.
@@ -38,12 +38,12 @@ Windows không cho phần mềm thường đọc nhiệt độ CPU, nên cần L
    - **Show own statistics**: Off (nếu bật, RivaTuner hiện thêm một dòng FPS riêng, trùng với app).
    - Bấm nút bánh răng (Setup), tick **Start with Windows** để lần sau tự chạy.
 4. Mở app Hiệu suất game, tab Theo dõi, bấm **Bật lớp phủ trong game** (hoặc Ctrl+Shift+F10).
-   Bảng "Nguồn dữ liệu" sẽ ghi "Đang hiện qua RivaTuner". Vào game là thấy chữ ở góc màn hình.
+   Vào game là thấy chữ ở góc màn hình.
 5. Muốn đổi vị trí, cỡ chữ: chỉnh trong RivaTuner (On-Screen Display position, zoom).
    Muốn chọn mục hiện (FPS, nhiệt độ...): Cài đặt > Lớp phủ trong app.
 
-Cách hiện lớp phủ chọn trong Cài đặt > Lớp phủ: **Tự chọn** (mặc định: có RivaTuner thì dùng RivaTuner,
-không thì dùng cửa sổ nổi), **Luôn dùng RivaTuner**, hoặc **Cửa sổ nổi**. Khi có RivaTuner, ô FPS tự lấy số
+Cách hiện lớp phủ chọn trong Cài đặt > Lớp phủ: **Tự chọn** (mặc định: dùng cửa sổ nổi,
+chuyển sang RivaTuner khi game ở Toàn màn hình độc quyền), **Luôn dùng RivaTuner**, hoặc **Cửa sổ nổi**. Khi có RivaTuner, ô FPS tự lấy số
 RivaTuner đo cho game đang mở; nếu bạn bật thêm PresentMon thì app dùng số của PresentMon (có 1% thấp).
 Một số game có hệ thống chống gian lận chặn RivaTuner: khi đó chuyển game sang Borderless và dùng cửa sổ nổi.
 

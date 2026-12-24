@@ -26,6 +26,7 @@ DEFAULTS: dict[str, Any] = {
     # Nguồn cảm biến
     "lhm_url": "http://localhost:8085/data.json",
     "lhm_wmi": True,
+    "lhm_path": "",                # tự nhớ khi thấy LibreHardwareMonitor đang chạy
     "presentmon_path": "",
     "presentmon_args": ["--output_stdout", "--stop_existing_session", "--v1_metrics"],
     "fps_process": "",

@@ -5,7 +5,7 @@ Chạy trên Windows. Các phần cần Windows (cảm biến, Defender, registr
 
 APP_NAME = "Hiệu suất game"
 APP_ID = "HieuSuatGame"
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 # Repo GitHub để nút "Kiểm tra cập nhật" tìm bản mới (owner/tên repo).
 UPDATE_REPO = "Bin2411/HieuSuatGame"

@@ -98,6 +98,17 @@ class OverlayWindow(QWidget):
         self.lines = overlay_lines(s, self.items)
         self._resize()
         self.update()
+        self._keep_on_top()
+
+    def _keep_on_top(self) -> None:
+        """Có game tự đặt mình luôn trên cùng (vd Ori) và che lớp phủ: đưa lớp phủ lên lại, không lấy tiêu điểm."""
+        if sys.platform != "win32" or not self.isVisible() or QGuiApplication.platformName() != "windows":
+            return
+        import ctypes
+        from ctypes import wintypes
+        HWND_TOPMOST, NOSIZE_NOMOVE_NOACTIVATE = -1, 0x13
+        ctypes.windll.user32.SetWindowPos(wintypes.HWND(int(self.winId())), wintypes.HWND(HWND_TOPMOST),
+                                          0, 0, 0, 0, NOSIZE_NOMOVE_NOACTIVATE)
 
     def _resize(self) -> None:
         from PySide6.QtGui import QFontMetrics

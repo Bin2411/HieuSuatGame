@@ -244,6 +244,17 @@ def foreground_pid() -> Optional[int]:
     return pid.value or None
 
 
+def exclusive_fullscreen() -> bool:
+    """Có game đang ở Toàn màn hình độc quyền không. Khi đó cửa sổ nổi bị che, chỉ RivaTuner hiện được."""
+    if sys.platform != "win32":
+        return False
+    import ctypes
+    QUNS_RUNNING_D3D_FULL_SCREEN = 3
+    state = ctypes.c_int()
+    hr = ctypes.windll.shell32.SHQueryUserNotificationState(ctypes.byref(state))
+    return hr == 0 and state.value == QUNS_RUNNING_D3D_FULL_SCREEN
+
+
 # ---------------- chữ hiện trên game ----------------
 
 def osd_text(lines: list[tuple[str, str]], colors: bool = True) -> str:

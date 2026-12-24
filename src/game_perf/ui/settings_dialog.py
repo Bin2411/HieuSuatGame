@@ -10,8 +10,8 @@ from PySide6.QtWidgets import (
 from game_perf.ui.context import AppContext
 from game_perf.ui.overlay import ITEM_LABELS, GlobalHotkey
 
-MODES = [("auto", "Tự chọn: RivaTuner nếu đang chạy, không thì cửa sổ nổi"),
-         ("rtss", "Luôn dùng RivaTuner (hiện cả khi game toàn màn hình)"),
+MODES = [("auto", "Tự chọn: cửa sổ nổi, sang RivaTuner khi game toàn màn hình độc quyền"),
+         ("rtss", "Luôn dùng RivaTuner (một số game không hiện)"),
          ("window", "Cửa sổ nổi của app (chỉ Borderless/Windowed)")]
 CORNERS = [("top-left", "Trên trái"), ("top-right", "Trên phải"), ("bottom-left", "Dưới trái"),
            ("bottom-right", "Dưới phải")]
