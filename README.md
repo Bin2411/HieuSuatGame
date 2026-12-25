@@ -91,13 +91,13 @@ Bấm **⟳ Kiểm tra cập nhật** (góc trên, hoặc menu Trợ giúp). App
 bấm **Cập nhật** để tự tải, sao lưu bản cũ vào thư mục `backup`, thay bản mới và khởi động lại.
 Dữ liệu và cài đặt trong `%APPDATA%\HieuSuatGame` (kể cả PresentMon trong thư mục tools) được giữ nguyên.
 
-**Cần làm một lần:** repo của app là riêng tư, nên app cần một token GitHub chỉ đọc.
+Không cần đăng nhập hay token. GitHub chỉ cho mỗi mạng hỏi 60 lần một giờ khi không đăng nhập; nếu app báo
+"GitHub từ chối" thì thử lại sau. Hay gặp lỗi này thì cài token chỉ đọc (không bắt buộc):
 
 1. Vào github.com, bấm ảnh đại diện > Settings > Developer settings > Personal access tokens
    > Fine-grained tokens > Generate new token.
-2. Repository access: Only select repositories, chọn `HieuSuatGame`.
-3. Permissions > Repository permissions > Contents: Read-only. Không bật quyền nào khác.
-4. Copy token, mở app, bấm Kiểm tra cập nhật > Token GitHub..., dán vào rồi Lưu.
+2. Repository access: Public repositories. Không bật quyền nào.
+3. Copy token, mở app, bấm Kiểm tra cập nhật > Token GitHub..., dán vào rồi Lưu.
 
 Nếu bạn tải app bằng `git clone`, hãy cập nhật bằng `git pull` thay vì nút này.
 

@@ -18,11 +18,11 @@ from game_perf.core import updater
 from game_perf.ui.effects import LoadingOverlay, run_task
 
 TOKEN_HELP = (
-    "Repo của app là riêng tư nên app cần một token GitHub CHỈ ĐỌC để xem bản mới.<br>"
+    "<b>Không bắt buộc.</b> App kiểm tra cập nhật được mà không cần token. Chỉ nên cài nếu hay gặp lỗi "
+    "\"GitHub từ chối\" (GitHub giới hạn 60 lần hỏi mỗi giờ cho một mạng khi không có token).<br>"
     "Cách tạo: github.com → ảnh đại diện → Settings → Developer settings → Personal access tokens → "
     "<b>Fine-grained tokens</b> → Generate new token.<br>"
-    f"Repository access: <b>Only select repositories</b> → chọn <b>{UPDATE_REPO.split('/')[1]}</b>.<br>"
-    "Permissions → Repository permissions → <b>Contents: Read-only</b>. Không cần quyền nào khác.<br>"
+    "Repository access: <b>Public repositories</b>. Không bật quyền nào.<br>"
     "Token lưu trong file github_token.txt ở thư mục dữ liệu của app, không nằm trong mã nguồn."
 )
 

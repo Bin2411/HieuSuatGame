@@ -1,5 +1,8 @@
 # Ghi chú thay đổi
 
+## Chưa phát hành
+- Cập nhật app không cần token GitHub nữa. Hướng dẫn trong cửa sổ "Token GitHub..." ghi rõ token là tùy chọn.
+
 ## v0.2.3 (25/12/2026)
 - "Chọn tất cả" và "Chọn bản trùng" giờ chỉ tự tick loại file chắc chắn an toàn (file tạm, tải dở, log, ảnh, phim, nhạc,
   tài liệu trùng, bộ cài .exe/.msi). File nén (vd bản Việt hóa đã tải), .bak, .old, dữ liệu game, mod và đuôi lạ phải
