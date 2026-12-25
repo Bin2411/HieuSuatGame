@@ -33,15 +33,8 @@ LIBRARY_DIR_NAMES = {
     "program files", "program files (x86)",
 }
 
-# File chương trình và dữ liệu game: không bao giờ tự chọn để xóa, dù nằm ở đâu.
-PROGRAM_EXT = {
-    # chương trình, thư viện
-    ".exe", ".dll", ".sys", ".ocx", ".drv", ".cpl", ".pyd", ".node", ".so", ".jar", ".winmd", ".efi", ".asi",
-    # dữ liệu game / engine
-    ".pak", ".assets", ".ress", ".resource", ".resources", ".bundle", ".unity3d", ".ucas", ".utoc", ".uasset",
-    ".umap", ".ubulk", ".vpk", ".rpf", ".forge", ".wad", ".bdt", ".bhd", ".cas", ".cat", ".toc", ".sb", ".pck",
-    ".xnb", ".bsa", ".ba2", ".arc", ".psarc", ".big", ".bnk", ".wem", ".fsb", ".bank", ".archive", ".dat", ".bin",
-}
+# Thư mục save game: file .bak, .old bên trong là bản lưu dự phòng của game, không phải rác.
+SAVE_DIR_NAMES = {"saved games", "my games", "savegames", "savedgames", "saves"}
 
 _ENGINE_DATA_EXT = {".pak", ".assets", ".ucas", ".utoc", ".vpk", ".rpf", ".forge", ".wad", ".bdt", ".pck", ".cas",
                     ".bsa", ".ba2", ".psarc", ".bundle"}
@@ -56,6 +49,8 @@ _MARKER_RE = re.compile(r"^(unins\d*\.(exe|dat)|goggame-\d+\.(info|id|dll))$")
 # .exe đứng cạnh một trong các thư mục này thì coi là phần mềm.
 _APP_SUBDIRS = {"engine", "binaries", "bin", "bin32", "bin64", "data", "content", "resources", "lib", "libs", "locales",
                 "plugins", "_internal", "paks", "redist", "win64", "x64", "app"}
+# Game để .exe, .dll trong thư mục con này (vd Hades II\\Ship): cả thư mục cha là của game.
+_EXEC_SUBDIRS = {"ship", "bin", "bin32", "bin64", "binaries", "win32", "win64", "x64", "x86", "exec", "game"}
 # Thư mục chứa lẫn lộn đủ thứ: bản thân nó không phải là phần mềm.
 _GENERIC_NAMES = {"downloads", "desktop", "documents", "pictures", "videos", "music", "onedrive", "temp", "tmp",
                   "appdata", "local", "locallow", "roaming", "users", "home"}
@@ -91,10 +86,6 @@ def real_path(p: str) -> str:
     if not hit or now - hit[0] > _TTL:
         hit = _real_cache[parent] = (now, os.path.realpath(parent))
     return norm(os.path.join(hit[1], name))
-
-
-def is_program_file(path: str) -> bool:
-    return os.path.splitext(path)[1].lower() in PROGRAM_EXT
 
 
 def clear_cache() -> None:
@@ -277,19 +268,35 @@ def looks_like_app(directory: str, files: Iterable[str], dirs: Iterable[str]) ->
                 or any(d.endswith("_data") for d in dirs))
 
 
-def _is_app_dir(d: str) -> bool:
-    now = time.monotonic()
-    hit = _app_cache.get(d)
-    if hit and now - hit[0] <= _TTL:
-        return hit[1]
-    files, dirs = [], []
+def _list(d: str) -> tuple[list[str], list[str]]:
+    files: list[str] = []
+    dirs: list[str] = []
     try:
         with os.scandir(d) as it:
             for e in it:
                 (dirs if e.is_dir(follow_symlinks=False) else files).append(e.name)
     except OSError:
         pass
-    res = looks_like_app(d, files, dirs)
+    return files, dirs
+
+
+def is_app_dir(directory: str, files: Iterable[str], dirs: Iterable[str]) -> bool:
+    """Như looks_like_app, nhưng nhìn thêm vào thư mục con chứa file chạy."""
+    files, dirs = list(files), list(dirs)
+    if looks_like_app(directory, files, dirs):
+        return True
+    if _is_generic(norm(directory)):
+        return False
+    subs = [os.path.join(directory, d) for d in dirs if d.lower() in _EXEC_SUBDIRS]
+    return any(looks_like_app(s, *_list(s)) for s in subs)
+
+
+def _is_app_dir(d: str) -> bool:
+    now = time.monotonic()
+    hit = _app_cache.get(d)
+    if hit and now - hit[0] <= _TTL:
+        return hit[1]
+    res = is_app_dir(d, *_list(d))
     _app_cache[d] = (now, res)
     return res
 
@@ -301,6 +308,8 @@ def library_reason(path: str | Path) -> Optional[str]:
     chain = ancestors(norm(path))
     if any(os.path.basename(d).lower() in LIBRARY_DIR_NAMES for d in chain):
         return "Nằm trong thư viện game hoặc thư mục phần mềm"
+    if any(os.path.basename(d).lower() in SAVE_DIR_NAMES for d in chain):
+        return "Nằm trong thư mục save game"
     roots = registered_roots()
     if any(d in roots for d in chain):
         return "Thuộc game hoặc phần mềm đã cài"

@@ -1,5 +1,14 @@
 # Ghi chú thay đổi
 
+## v0.2.3 (25/12/2026)
+- "Chọn tất cả" và "Chọn bản trùng" giờ chỉ tự tick loại file chắc chắn an toàn (file tạm, tải dở, log, ảnh, phim, nhạc,
+  tài liệu trùng, bộ cài .exe/.msi). File nén (vd bản Việt hóa đã tải), .bak, .old, dữ liệu game, mod và đuôi lạ phải
+  tự tick từng file.
+- Không đề xuất và không xóa file trong thư mục save game (Saved Games, My Games...).
+- Nhận ra cả game để file chạy trong thư mục con (vd Hades II), nên bản sao lưu của game đó cũng được bảo vệ.
+- File không vừa Thùng rác thì app bỏ qua và báo lý do. Trước đây Windows có thể xóa hẳn, hoặc đẩy file cũ trong
+  Thùng rác đi.
+
 ## v0.2.2 (25/12/2026)
 - Sửa lỗi nghiêm trọng ở tab Quét ổ đĩa: "Chọn bản trùng" có thể chọn cả file của game (vd hai game có cùng một
   file .dll), xóa đi thì game không chạy được.

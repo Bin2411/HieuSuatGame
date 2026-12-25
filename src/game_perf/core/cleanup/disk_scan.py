@@ -30,6 +30,13 @@ JUNK_LABELS = {
     "*.log": "Log cũ",
 }
 
+# "Chọn tất cả" và "Chọn bản trùng" chỉ tự tick loại file chắc chắn an toàn. Mọi loại khác (dữ liệu game,
+# bản Việt hóa, mod, bản sao lưu, file nén, đuôi lạ) phải tự tick từng file.
+AUTO_JUNK = ("*.tmp", "*.temp", "~$*", "*.dmp", "*.chk", "thumbs.db", "*.crdownload", "*.part", "*.partial", "*.log")
+AUTO_INSTALLER = (".exe", ".msi", ".msix")
+AUTO_PERSONAL = (".jpg", ".jpeg", ".png", ".gif", ".webp", ".heic", ".bmp", ".mp4", ".mkv", ".mov", ".avi", ".webm",
+                 ".mp3", ".flac", ".m4a", ".wav", ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx")
+
 
 @dataclass
 class FileItem:
@@ -78,6 +85,14 @@ def _match(name: str, patterns) -> Optional[str]:
         if fnmatch.fnmatch(low, pat):
             return pat
     return None
+
+
+def auto_pick(key: str, path: str) -> bool:
+    """File ở mục key có được tick tự động không."""
+    name = os.path.basename(path).lower()
+    if key == "junk":
+        return _match(name, AUTO_JUNK) is not None
+    return name.endswith(AUTO_INSTALLER if key == "installers" else AUTO_PERSONAL)
 
 
 def _is_junction(st: os.stat_result) -> bool:
@@ -182,7 +197,7 @@ def scan(roots: list[str], opts: ScanOptions | None = None, cancel: threading.Ev
                 except OSError:
                     res.errors += 1
             if not protected:
-                protected = installed.looks_like_app(d, (e.name for e, _ in files), dirs)
+                protected = installed.is_app_dir(d, (e.name for e, _ in files), dirs)
             for name in dirs:
                 sub = os.path.join(d, name)
                 if not skip_dir_in_scan(sub):

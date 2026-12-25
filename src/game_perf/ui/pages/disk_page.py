@@ -11,8 +11,7 @@ from PySide6.QtWidgets import (
 )
 
 from game_perf.core.cleanup import journal
-from game_perf.core.cleanup.disk_scan import DiskScanResult, FileItem, ScanOptions, list_drives, scan
-from game_perf.core.cleanup.installed import is_program_file
+from game_perf.core.cleanup.disk_scan import DiskScanResult, FileItem, ScanOptions, auto_pick, list_drives, scan
 from game_perf.core.cleanup.remover import remove_paths
 from game_perf.core.util import fmt_bytes
 from game_perf.ui.context import AppContext
@@ -27,6 +26,10 @@ TABS = [("big_files", "File lớn"), ("junk", "File rác"), ("installers", "Bộ
 
 def _date(ts: float) -> str:
     return datetime.fromtimestamp(ts).strftime("%d/%m/%Y")
+
+
+def _count(n: int) -> str:
+    return f"{n:,}".replace(",", ".")
 
 
 class DiskPage(ScrollPage):
@@ -85,7 +88,8 @@ class DiskPage(ScrollPage):
         self.body.addWidget(self.tabs)
 
         act = QHBoxLayout()
-        self.btn_all = button("Chọn tất cả", lambda: self._check_all(True))
+        self.btn_all = button("Chọn tất cả file an toàn", lambda: self._check_all(True))
+        self.btn_all.setToolTip("Không tick file nén, bản sao lưu, dữ liệu game, mod và đuôi lạ. Muốn xóa thì tự tick.")
         self.btn_none = button("Bỏ chọn", lambda: self._check_all(False))
         self.btn_dups = button("Chọn bản trùng (giữ bản cũ nhất)", self._select_dups)
         self.btn_open = button("📂  Mở vị trí", self._open_selected)
@@ -169,9 +173,9 @@ class DiskPage(ScrollPage):
         junk_size = sum(f.size for f in res.junk)
         status = "Đã dừng giữa chừng. " if res.cancelled else ""
         self.state.setText(
-            f"{status}Đã xem {res.files_seen:,} file ({fmt_bytes(res.bytes_seen)}) trong {res.seconds:.0f} giây. "
+            f"{status}Đã xem {_count(res.files_seen)} file ({fmt_bytes(res.bytes_seen)}) trong {res.seconds:.0f} giây. "
             f"File rác: {fmt_bytes(junk_size)}. File trùng thừa: {fmt_bytes(res.duplicate_waste)}. "
-            f"Không đề xuất {res.protected_files:,} file thuộc game, phần mềm đã cài.".replace(",", "."))
+            f"Không đề xuất {_count(res.protected_files)} file thuộc game, phần mềm đã cài.")
         self._fill("big_files", res.big_files)
         self._fill("junk", res.junk)
         self._fill("installers", res.installers)
@@ -214,8 +218,7 @@ class DiskPage(ScrollPage):
         for r in range(t.rowCount()):
             it = t.item(r, 0)
             if it.flags() & Qt.ItemIsUserCheckable:
-                # File chương trình, dữ liệu game: phải tự tick từng file (trừ bộ cài trong Downloads).
-                pick = on and (key == "installers" or not is_program_file(it.data(Qt.UserRole)))
+                pick = on and auto_pick(key, it.data(Qt.UserRole))
                 it.setCheckState(Qt.Checked if pick else Qt.Unchecked)
 
     def _select_dups(self) -> None:
@@ -224,7 +227,7 @@ class DiskPage(ScrollPage):
         for r in range(t.rowCount()):  # mỗi nhóm đã xếp bản cũ nhất lên đầu
             grp = t.item(r, 1).text()
             it = t.item(r, 0)
-            pick = grp in seen and not is_program_file(it.data(Qt.UserRole))
+            pick = grp in seen and auto_pick("duplicates", it.data(Qt.UserRole))
             it.setCheckState(Qt.Checked if pick else Qt.Unchecked)
             seen.add(grp)
 

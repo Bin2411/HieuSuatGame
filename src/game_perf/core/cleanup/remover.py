@@ -8,7 +8,7 @@ import shutil
 from dataclasses import dataclass, field
 from typing import Callable
 
-from game_perf.core.cleanup import installed, journal
+from game_perf.core.cleanup import installed, journal, trash_room
 from game_perf.core.cleanup.safety import UnsafePath, check_deletable
 
 
@@ -43,7 +43,7 @@ def _trash(path: str) -> None:
 def remove_paths(paths: list[str], permanently: bool = False, allowed_roots: list[str] | None = None,
                  progress: Callable[[int, str], None] | None = None,
                  trash: Callable[[str], None] | None = None, kept: dict[str, str] | None = None,
-                 source: str = "") -> RemoveResult:
+                 source: str = "", room: trash_room.TrashRoom | None = None) -> RemoveResult:
     """kept: với file trùng, file bị xóa -> bản được giữ lại. source: tên tab/mục, ghi vào nhật ký."""
     res = RemoveResult()
     if not paths:
@@ -55,13 +55,15 @@ def remove_paths(paths: list[str], permanently: bool = False, allowed_roots: lis
         res.skipped = [(p, why) for p in paths]
         return res
     with log:
-        _remove_all(res, log, paths, permanently, allowed_roots, progress, trash, kept or {})
+        _remove_all(res, log, paths, permanently, allowed_roots, progress, trash, kept or {},
+                    room or trash_room.TrashRoom())
     return res
 
 
 def _remove_all(res: RemoveResult, log: journal.DeleteJournal, paths: list[str], permanently: bool,
                 allowed_roots: list[str] | None, progress: Callable[[int, str], None] | None,
-                trash: Callable[[str], None] | None, kept: dict[str, str]) -> None:
+                trash: Callable[[str], None] | None, kept: dict[str, str],
+                room: trash_room.TrashRoom) -> None:
     installed.clear_cache()
     trash = trash or _trash
     total = len(paths)
@@ -80,6 +82,10 @@ def _remove_all(res: RemoveResult, log: journal.DeleteJournal, paths: list[str],
             res.skipped.append((p, f"Bản được giữ lại không còn: {keep}"))
             continue
         size = _size(p)
+        why = None if permanently else room.refuse(p, size)
+        if why:
+            res.skipped.append((p, why))
+            continue
         try:
             if permanently:
                 if os.path.isdir(p) and not os.path.islink(p):
@@ -88,6 +94,7 @@ def _remove_all(res: RemoveResult, log: journal.DeleteJournal, paths: list[str],
                     os.remove(p)
             else:
                 trash(p)
+                room.add(p, size)
             res.removed += 1
             res.freed += size
         except OSError as exc:
