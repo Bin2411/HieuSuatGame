@@ -170,7 +170,6 @@ def scan(roots: list[str], opts: ScanOptions | None = None, cancel: threading.Ev
 
     for root in roots:
         root = os.path.abspath(root)
-        root_depth = root.rstrip("\\/").count(os.sep)
         stack = [(root, installed.protected_reason(root) is not None)]
         while stack:
             if cancel is not None and cancel.is_set():

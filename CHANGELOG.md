@@ -1,6 +1,8 @@
 # Ghi chú thay đổi
 
-## Chưa phát hành
+## v0.2.4 (28/12/2026)
+- Cài gọn hơn: chỉ dùng phần PySide6 cần thiết. Không đổi tính năng.
+- Dọn code thừa.
 - Cập nhật app không cần token GitHub nữa. Hướng dẫn trong cửa sổ "Token GitHub..." ghi rõ token là tùy chọn.
 
 ## v0.2.3 (25/12/2026)

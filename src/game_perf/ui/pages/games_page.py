@@ -5,7 +5,7 @@ from __future__ import annotations
 import time
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QHBoxLayout, QLabel, QLineEdit, QMessageBox
+from PySide6.QtWidgets import QHBoxLayout, QLineEdit, QMessageBox
 
 from game_perf.core.games.requirements import Estimate, PartCheck, estimate
 from game_perf.core.games.steam import SteamClient, benchmark_search_url, parse_appid, store_url
