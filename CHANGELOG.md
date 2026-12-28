@@ -1,5 +1,8 @@
 # Ghi chú thay đổi
 
+## v0.3.1 (28/12/2026)
+- Sửa mũi tên tăng giảm ở các ô số bị mất hình.
+
 ## v0.3.0 (28/12/2026)
 - Giao diện mới gam trầm ấm: nền nâu cà phê, nhấn màu đồng, bảng thoáng hơn, ô tích và thanh dung lượng dễ nhìn hơn.
 - Chuyển động mới: vạch chọn trượt theo tab, trang trượt vào nhẹ, nút lún khi bấm. Việc xong nhanh không còn chớp màn chờ.

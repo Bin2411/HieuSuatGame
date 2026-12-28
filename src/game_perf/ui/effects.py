@@ -56,7 +56,7 @@ class HoverFader(QObject):
         ms, self.last = min(50.0, (now - self.last) * 1000), now
         self.step(ms)
 
-    def step(self, ms: float = FRAME_MS) -> None:
+    def step(self, ms: float = 16) -> None:
         delta = ms / self.duration_ms
         done = True
         for k in list(self.values):
@@ -239,6 +239,8 @@ SYMBOLS = {"🔍": 0xE721, "🔎": 0xE721, "🧹": 0xEA99, "📂": 0xE838, "📁
 class MotionButton(QPushButton):
     """Nút sáng dần khi trỏ chuột và lún nhẹ khi bấm."""
 
+    radius = 7
+
     def __init__(self, text: str = "", parent=None):
         super().__init__(parent)
         self.code = 0
@@ -293,7 +295,7 @@ class MotionButton(QPushButton):
             painter.setBrush(_color(theme.current().text, glow))
             in_table = isinstance(getattr(self.parentWidget(), "parentWidget", lambda: None)(), QAbstractItemView)
             dx, dy = (7, 5) if in_table else (1, 1)         # nút trong bảng có lề riêng (xem theme)
-            painter.drawRoundedRect(QRectF(self.rect()).adjusted(dx, dy, -dx, -dy), 7, 7)
+            painter.drawRoundedRect(QRectF(self.rect()).adjusted(dx, dy, -dx, -dy), self.radius, self.radius)
         painter.end()
 
 
