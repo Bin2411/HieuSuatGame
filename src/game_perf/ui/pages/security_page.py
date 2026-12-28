@@ -5,12 +5,12 @@ from __future__ import annotations
 import sys
 
 from PySide6.QtCore import QObject, Qt, Signal
-from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit, QPushButton
+from PySide6.QtWidgets import QFileDialog, QHBoxLayout, QLabel, QMessageBox, QPlainTextEdit
 
 from game_perf.core import security
 from game_perf.ui import theme
 from game_perf.ui.context import AppContext
-from game_perf.ui.effects import LoadingOverlay, run_task
+from game_perf.ui.effects import LoadingOverlay, MotionButton, run_task
 from game_perf.ui.pages.common import ScrollPage, button, open_url
 from game_perf.ui.widgets import KeyValueTable, fit_height, item, make_table, section_title, set_row
 
@@ -59,7 +59,7 @@ class SecurityPage(ScrollPage):
         t = make_table(["Phần mềm", "Dùng để", "Ghi chú", ""], 2, {0: 230, 1: 180, 3: 130})
         for r, (name, use, note, url) in enumerate(security.RECOMMENDED_TOOLS):
             set_row(t, r, [item(name, bold=True), item(use), item(note, tooltip=note), item("")])
-            b = QPushButton("Mở trang")
+            b = MotionButton("Mở trang")
             b.setCursor(Qt.PointingHandCursor)
             b.clicked.connect(lambda _c=False, u=url: open_url(u))
             t.setCellWidget(r, 3, b)

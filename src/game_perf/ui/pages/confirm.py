@@ -3,10 +3,11 @@
 from __future__ import annotations
 
 from PySide6.QtWidgets import (
-    QCheckBox, QDialog, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QVBoxLayout,
+    QCheckBox, QDialog, QHBoxLayout, QLabel, QPlainTextEdit, QVBoxLayout,
 )
 
 from game_perf.core.util import fmt_bytes
+from game_perf.ui.effects import MotionButton
 from game_perf.ui.widgets import fit_height, item, make_table, set_row
 
 
@@ -43,13 +44,13 @@ class ConfirmDeleteDialog(QDialog):
         self.list_view.hide()
         lay.addWidget(self.list_view, 1)
         row = QHBoxLayout()
-        show = QPushButton("Xem danh sách file")
+        show = MotionButton("Xem danh sách file")
         show.clicked.connect(lambda: self.list_view.setVisible(not self.list_view.isVisible()))
         row.addWidget(show)
         row.addStretch()
-        cancel = QPushButton("Hủy")
+        cancel = MotionButton("Hủy")
         cancel.clicked.connect(self.reject)
-        ok = QPushButton("Dọn")
+        ok = MotionButton("Dọn")
         ok.setProperty("primary", True)
         ok.clicked.connect(self.accept)
         row.addWidget(cancel)

@@ -4,10 +4,11 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import (
     QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QFileDialog, QFormLayout, QHBoxLayout, QLineEdit,
-    QPushButton, QSpinBox, QTabWidget, QVBoxLayout, QWidget,
+    QSpinBox, QTabWidget, QVBoxLayout, QWidget,
 )
 
 from game_perf.ui.context import AppContext
+from game_perf.ui.effects import MotionButton
 from game_perf.ui.overlay import ITEM_LABELS, GlobalHotkey
 
 MODES = [("auto", "Tự chọn: cửa sổ nổi, sang RivaTuner khi game toàn màn hình độc quyền"),
@@ -98,7 +99,7 @@ class SettingsDialog(QDialog):
         f = QFormLayout(w)
         self.pm_path = QLineEdit(st.get("presentmon_path"))
         self.pm_path.setPlaceholderText("Để trống: tự tìm trong thư mục tools")
-        browse = QPushButton("Chọn...")
+        browse = MotionButton("Chọn...")
         browse.clicked.connect(self._browse_pm)
         row = QHBoxLayout()
         row.addWidget(self.pm_path, 1)
@@ -132,9 +133,9 @@ class SettingsDialog(QDialog):
 
         row = QHBoxLayout()
         row.addStretch()
-        cancel = QPushButton("Hủy")
+        cancel = MotionButton("Hủy")
         cancel.clicked.connect(self.reject)
-        ok = QPushButton("Lưu")
+        ok = MotionButton("Lưu")
         ok.setProperty("primary", True)
         ok.clicked.connect(self._save)
         row.addWidget(cancel)

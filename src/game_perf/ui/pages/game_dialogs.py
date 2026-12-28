@@ -4,13 +4,13 @@ from __future__ import annotations
 
 from PySide6.QtWidgets import (
     QDialog, QDoubleSpinBox, QFormLayout, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QListWidget,
-    QListWidgetItem, QMessageBox, QPlainTextEdit, QPushButton, QVBoxLayout,
+    QListWidgetItem, QMessageBox, QPlainTextEdit, QVBoxLayout,
 )
 
 from game_perf.core.games.requirements import Requirement, parse_requirement
 from game_perf.core.games.steam import SteamHit
 from game_perf.core.games.store import GameEntry
-from game_perf.ui.effects import install_hover
+from game_perf.ui.effects import MotionButton, install_hover
 
 
 class PickSteamDialog(QDialog):
@@ -32,9 +32,9 @@ class PickSteamDialog(QDialog):
         lay.addWidget(self.list, 1)
         row = QHBoxLayout()
         row.addStretch()
-        cancel = QPushButton("Hủy")
+        cancel = MotionButton("Hủy")
         cancel.clicked.connect(self.reject)
-        ok = QPushButton("Lấy cấu hình")
+        ok = MotionButton("Lấy cấu hình")
         ok.setProperty("primary", True)
         ok.clicked.connect(self.accept)
         row.addWidget(cancel)
@@ -112,9 +112,9 @@ class GameEditDialog(QDialog):
         self.paste.setFixedHeight(90)
         pl.addWidget(self.paste)
         prow = QHBoxLayout()
-        b_min = QPushButton("Điền vào Tối thiểu")
+        b_min = MotionButton("Điền vào Tối thiểu")
         b_min.clicked.connect(lambda: self._parse_into(self.min_box))
-        b_rec = QPushButton("Điền vào Đề nghị")
+        b_rec = MotionButton("Điền vào Đề nghị")
         b_rec.clicked.connect(lambda: self._parse_into(self.rec_box))
         prow.addWidget(b_min)
         prow.addWidget(b_rec)
@@ -129,9 +129,9 @@ class GameEditDialog(QDialog):
         lay.addLayout(nform)
         row = QHBoxLayout()
         row.addStretch()
-        cancel = QPushButton("Hủy")
+        cancel = MotionButton("Hủy")
         cancel.clicked.connect(self.reject)
-        ok = QPushButton("Lưu")
+        ok = MotionButton("Lưu")
         ok.setProperty("primary", True)
         ok.clicked.connect(self._save)
         row.addWidget(cancel)

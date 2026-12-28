@@ -33,6 +33,8 @@ DEFAULTS: dict[str, Any] = {
     # Dọn rác
     "cache_delete_permanently": False,
     "stale_days": 180,
+    # VPN: đường dẫn các file cấu hình WireGuard đã thêm (không lưu khóa)
+    "wg_confs": [],
     # Cấu hình máy (để trống = tự nhận)
     "cpu_name_override": "",
     "gpu_name_override": "",

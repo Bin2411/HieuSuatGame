@@ -32,7 +32,7 @@ JUNK_LABELS = {
 
 # "Chọn tất cả" và "Chọn bản trùng" chỉ tự tick loại file chắc chắn an toàn. Mọi loại khác (dữ liệu game,
 # bản Việt hóa, mod, bản sao lưu, file nén, đuôi lạ) phải tự tick từng file.
-AUTO_JUNK = ("*.tmp", "*.temp", "~$*", "*.dmp", "*.chk", "thumbs.db", "*.crdownload", "*.part", "*.partial", "*.log")
+AUTO_JUNK = ("*.tmp", "*.temp", "~$*", "*.dmp", "thumbs.db", "*.crdownload", "*.part", "*.partial", "*.log")
 AUTO_INSTALLER = (".exe", ".msi", ".msix")
 AUTO_PERSONAL = (".jpg", ".jpeg", ".png", ".gif", ".webp", ".heic", ".bmp", ".mp4", ".mkv", ".mov", ".avi", ".webm",
                  ".mp3", ".flac", ".m4a", ".wav", ".pdf", ".doc", ".docx", ".xls", ".xlsx", ".ppt", ".pptx")

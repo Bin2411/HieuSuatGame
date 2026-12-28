@@ -1,7 +1,7 @@
-# Hiệu suất game (v0.2.1)
+# Hiệu suất game
 
 App Windows theo dõi hiệu suất khi chơi game (kiểu MSI Afterburner), kèm cảnh báo nhiệt độ, dọn rác,
-quét ổ đĩa, check cấu hình game, gợi ý tinh chỉnh và quét virus bằng Microsoft Defender.
+quét ổ đĩa, đo và sửa đường truyền, check cấu hình game, gợi ý tinh chỉnh và quét virus bằng Microsoft Defender.
 Mọi dữ liệu chỉ lưu trên máy bạn.
 
 ## Chạy thử trên Windows
@@ -54,11 +54,24 @@ Một số game có hệ thống chống gian lận chặn RivaTuner: khi đó c
 | Theo dõi | FPS và 1% thấp, tải/xung/nhiệt độ/công suất CPU và GPU, VRAM, RAM. Biểu đồ 2 phút (trỏ chuột để xem số). Bảng thấp nhất / cao nhất / trung bình. Ghi log CSV. |
 | Lớp phủ trong game | Bấm "Bật lớp phủ" hoặc **Ctrl+Shift+F10**. Có RivaTuner: hiện ở mọi chế độ, kể cả Toàn màn hình. Không có RivaTuner: app dùng cửa sổ nổi, chỉ thấy khi game chạy Borderless hoặc Windowed. Chọn mục hiện trong Cài đặt. |
 | Nhiệt độ | Đánh giá CPU, GPU khi tải nặng và khi rảnh. Nóng thì liệt kê việc nên làm theo thứ tự: vệ sinh bụi, kiểm tra tản, thay keo, chỉnh quạt, undervolt... Ngưỡng chỉnh trong Cài đặt (mặc định CPU 85/95°C, GPU 80/87°C). |
+| Mạng | Đo Wi-Fi, ping, jitter, mất gói, DNS, độ trễ tới 6 vùng, xem Steam và các trang hay bị chặn có vào được không. Chỉ ra lỗi nằm trong nhà hay phía nhà mạng, có nút sửa. Bật tắt VPN. Xem mục "Mạng và VPN" bên dưới. |
 | Dọn rác | File tạm, bộ nhớ đệm shader DirectX/NVIDIA, trình duyệt, Discord/Steam, báo lỗi, Windows Update, Thùng rác. Bấm Quét để xem dung lượng, tick mục muốn dọn, xem danh sách file, rồi xác nhận. |
 | Quét ổ đĩa | Chọn ổ C, D... để tìm file lớn, file rác, bộ cài cũ trong Downloads, file lâu không sửa, file trùng, thư mục lớn. Chỉ đọc, bạn tự chọn file chuyển vào Thùng rác. |
+| App đã cài | Chia app thành: nên xem lại, chưa rõ, đang dùng, nên giữ. Game Steam lấy đúng ngày chơi gần nhất. Bấm Gỡ sẽ mở trình gỡ của Steam hoặc của Windows, app không tự gỡ. |
 | Cấu hình game | Gõ tên game (hoặc link/ID Steam), app lấy cấu hình tối thiểu và đề nghị từ Steam, so với máy, cho biết chơi tốt ở mức nào (ví dụ "2K Cao đến Max khoảng 60 FPS"). Nút "Tìm benchmark trên web" mở kết quả tìm kiếm FPS thật với card của bạn. Game không có trên Steam: Nhập tay hoặc dán đoạn yêu cầu cấu hình. |
 | Tinh chỉnh | Kiểm tra Game Mode, HAGS, chế độ nguồn, ghi hình nền Xbox Game Bar, tốc độ RAM (XMP), tần số quét, driver, dung lượng trống. Gợi ý preset theo từng game và thứ tự hạ thiết lập để tăng FPS. |
 | Quét virus | Trạng thái Microsoft Defender, quét nhanh / toàn bộ / thư mục, cập nhật định nghĩa virus. Danh sách phần mềm quét chuyên dụng uy tín (chỉ mở trang chủ, app không tự tải). |
+
+## Mạng và VPN
+
+- App chỉ đổi thiết lập mạng khi bạn bấm và xác nhận, Windows sẽ hỏi quyền quản trị. DNS cũ được nhớ lại, bấm
+  "Trả DNS về như cũ" là xong.
+- **Bị chặn vì DNS** (nhà mạng trả sai địa chỉ): app đổi sang DNS công cộng có mã hóa.
+- **Bị chặn theo tên trang** (đổi DNS không ăn thua): bật **Cloudflare WARP**, miễn phí. WARP không đổi được vùng.
+- **Chơi máy chủ vùng khác**: dùng **WireGuard** (mã nguồn mở) với file `.conf` lấy từ nhà cung cấp VPN của bạn, vd
+  Proton VPN có gói miễn phí. App chỉ nhớ đường dẫn file, không chép và không gửi khóa đi đâu.
+- Đổi vùng có thể trái quy định của game và cửa hàng. Steam cấm dùng VPN để đổi vùng mua hàng.
+- "Đo tốc độ" tải và gửi dữ liệu thử với speed.cloudflare.com khoảng 12 giây, mạng nhanh có thể tốn vài trăm MB.
 
 ## An toàn khi dọn dẹp
 
@@ -120,5 +133,5 @@ cd ..
 python -m pytest -q          # kiểm thử
 ```
 
-Mã nguồn: `src/game_perf/core` (cảm biến, nhiệt độ, dọn rác, quét ổ, game, tinh chỉnh, Defender, cập nhật),
+Mã nguồn: `src/game_perf/core` (cảm biến, nhiệt độ, mạng, dọn rác, quét ổ, app đã cài, game, tinh chỉnh, Defender, cập nhật),
 `src/game_perf/ui` (giao diện, mỗi tab một file trong `ui/pages`).

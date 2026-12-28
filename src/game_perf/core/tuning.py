@@ -17,6 +17,8 @@ from game_perf.core.games.requirements import Estimate
 HIGH_PERF_GUID = "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"
 BALANCED_GUID = "381b4222-f694-41f0-9685-ff5bb260df2e"
 ULTIMATE_GUID = "e9a42b02-d5df-448d-aa00-03f14749eb61"
+PLANS = {BALANCED_GUID: "Cân bằng", HIGH_PERF_GUID: "Hiệu suất cao", ULTIMATE_GUID: "Hiệu suất tối đa",
+         "a1841308-3541-4fab-bc81-f71556f20b4a": "Tiết kiệm điện"}
 
 
 @dataclass
@@ -89,6 +91,7 @@ def check_power_plan(run: Callable[[list[str]], str] | None = None) -> Check:
         guid, name = parse_powercfg(run(["powercfg", "/getactivescheme"]))
     except Exception:
         guid, name = None, ""
+    name = PLANS.get(guid, name)        # tên Windows trả về bị vỡ dấu tiếng Việt
     ok = None if guid is None else guid in (HIGH_PERF_GUID, ULTIMATE_GUID, BALANCED_GUID)
     advice = ("Balanced (Cân bằng) hoặc High performance đều ổn với máy bàn. Tránh Power saver khi chơi. "
               "High performance giữ xung CPU cao liên tục, tốn điện hơn một chút.")

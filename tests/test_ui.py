@@ -36,7 +36,7 @@ def test_all_tabs_open(window, app):
     for i in range(window.tabs.count()):
         window.tabs.setCurrentIndex(i)
         app.processEvents()
-    assert window.tabs.count() == 7
+    assert window.tabs.count() == 9
     assert window.monitor_page.cards["fps"].value.text() != "-"
 
 
@@ -73,7 +73,7 @@ def test_thermal_page_refresh(window):
 
 def test_tables_have_grid_and_fixed_rows(window):
     t = window.monitor_page.table
-    assert t.showGrid() and t.verticalHeader().defaultSectionSize() == 34
+    assert t.showGrid() and t.verticalHeader().defaultSectionSize() == 40
 
 
 def test_overlay_mode_rtss(window):

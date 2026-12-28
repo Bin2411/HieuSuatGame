@@ -20,11 +20,6 @@ class Level(IntEnum):
         return {Level.UNKNOWN: "Chưa có số đo", Level.OK: "Bình thường", Level.WARN: "Nóng",
                 Level.CRIT: "Quá nóng"}[self]
 
-    @property
-    def color(self) -> str:
-        return {Level.UNKNOWN: "#8a93a6", Level.OK: "#2e9d5b", Level.WARN: "#e8a317",
-                Level.CRIT: "#e53935"}[self]
-
 
 @dataclass
 class Suggestion:

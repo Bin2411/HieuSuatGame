@@ -10,12 +10,13 @@ from pathlib import Path
 from PySide6.QtCore import QProcess, Qt
 from PySide6.QtWidgets import (
     QApplication, QDialog, QHBoxLayout, QLabel, QLineEdit, QMessageBox, QProgressBar,
-    QPushButton, QTextBrowser, QVBoxLayout,
+    QTextBrowser, QVBoxLayout,
 )
 
 from game_perf import UPDATE_REPO, __version__
 from game_perf.core import updater
-from game_perf.ui.effects import LoadingOverlay, run_task
+from game_perf.ui import theme
+from game_perf.ui.effects import LoadingOverlay, MotionButton, run_task
 
 TOKEN_HELP = (
     "<b>Không bắt buộc.</b> App kiểm tra cập nhật được mà không cần token. Chỉ nên cài nếu hay gặp lỗi "
@@ -45,13 +46,13 @@ class TokenDialog(QDialog):
         self.state.setProperty("hint", True)
         lay.addWidget(self.state)
         row = QHBoxLayout()
-        clear = QPushButton("Xóa token")
+        clear = MotionButton("Xóa token")
         clear.clicked.connect(self._clear)
         row.addWidget(clear)
         row.addStretch()
-        cancel = QPushButton("Hủy")
+        cancel = MotionButton("Hủy")
         cancel.clicked.connect(self.reject)
-        save = QPushButton("Lưu token")
+        save = MotionButton("Lưu token")
         save.setProperty("primary", True)
         save.clicked.connect(self._save)
         row.addWidget(cancel)
@@ -100,17 +101,17 @@ class UpdateDialog(QDialog):
         keep.setWordWrap(True)
         lay.addWidget(keep)
         row = QHBoxLayout()
-        self.btn_token = QPushButton("Token GitHub...")
+        self.btn_token = MotionButton("Token GitHub...")
         self.btn_token.clicked.connect(self._token)
         row.addWidget(self.btn_token)
         row.addStretch()
-        self.btn_check = QPushButton("Kiểm tra lại")
+        self.btn_check = MotionButton("Kiểm tra lại")
         self.btn_check.clicked.connect(self.check)
-        self.btn_update = QPushButton("Cập nhật")
+        self.btn_update = MotionButton("Cập nhật")
         self.btn_update.setProperty("primary", True)
         self.btn_update.setEnabled(False)
         self.btn_update.clicked.connect(self.start_update)
-        close = QPushButton("Đóng")
+        close = MotionButton("Đóng")
         close.clicked.connect(self.reject)
         for b in (self.btn_check, self.btn_update, close):
             row.addWidget(b)
@@ -144,7 +145,7 @@ class UpdateDialog(QDialog):
             self.status.setText(f"Bạn đang dùng bản mới nhất (v{__version__}).")
 
     def _on_error(self, msg: str) -> None:
-        self.status.setText(f"<span style='color:#e53935'>{msg}</span>")
+        self.status.setText(f"<span style='color:{theme.current().bad}'>{msg}</span>")
 
     # --- cập nhật ---
     def start_update(self) -> None:

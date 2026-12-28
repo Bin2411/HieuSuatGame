@@ -9,10 +9,11 @@ from PySide6.QtWidgets import (
     QTableWidgetItem, QVBoxLayout,
 )
 
+from game_perf.core.thermal import Level
 from game_perf.ui import theme
 from game_perf.ui.effects import HoverFader, install_hover
 
-ROW_HEIGHT = 34
+ROW_HEIGHT = 40
 
 
 def style_table(table, stretch_col: int | None = None, hover: bool = True) -> None:
@@ -73,6 +74,9 @@ def set_row(table: QTableWidget, row: int, items: list[QTableWidgetItem]) -> Non
         table.setRowCount(row + 1)
     for col, it in enumerate(items):
         table.setItem(row, col, it)
+        head = table.horizontalHeaderItem(col)
+        if row == 0 and head is not None:       # tiêu đề cột căn theo số liệu bên dưới
+            head.setTextAlignment(Qt.AlignmentFlag(it.textAlignment()))
 
 
 def fit_height(table: QTableWidget, max_rows: int | None = None) -> None:
@@ -150,7 +154,7 @@ class HoverCard(QFrame):
         c.setAlphaF(0.85 * v)
         painter.setPen(QPen(c, 1.6))
         painter.setBrush(Qt.NoBrush)
-        painter.drawRoundedRect(QRectF(self.rect()).adjusted(1, 1, -1, -1), 12, 12)
+        painter.drawRoundedRect(QRectF(self.rect()).adjusted(1, 1, -1, -1), 14, 14)
         painter.end()
 
 
@@ -160,7 +164,7 @@ class MetricCard(HoverCard):
     def __init__(self, label: str, unit: str = "", parent=None):
         super().__init__(parent)
         lay = QVBoxLayout(self)
-        lay.setContentsMargins(14, 10, 14, 10)
+        lay.setContentsMargins(16, 12, 16, 12)
         lay.setSpacing(2)
         self.label = QLabel(label)
         self.label.setObjectName("cardLabel")
@@ -195,7 +199,12 @@ class Badge(QLabel):
 
     def set(self, text: str, color: str) -> None:
         self.setText(f" {text} ")
-        self.setStyleSheet(f"background:{color}; color:white; border-radius:10px; padding:3px 12px; font-weight:600;")
+        self.setStyleSheet(f"background:{color}; color:{theme.current().bg}; border-radius:10px; padding:3px 12px; font-weight:600;")
+
+
+def level_color(level: Level) -> str:
+    p = theme.current()
+    return {Level.OK: p.good, Level.WARN: p.warn, Level.CRIT: p.bad}.get(level, p.text_muted)
 
 
 def temp_color(temp: float | None, warn: float, crit: float) -> str | None:

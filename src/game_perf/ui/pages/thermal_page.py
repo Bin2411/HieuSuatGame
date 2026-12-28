@@ -10,7 +10,7 @@ from game_perf.core.util import fmt_num
 from game_perf.ui.charts import LineChart, Series
 from game_perf.ui.context import AppContext
 from game_perf.ui.pages.common import ScrollPage
-from game_perf.ui.widgets import Badge, HoverCard, KeyValueTable, fit_height, item, make_table, section_title, set_row
+from game_perf.ui.widgets import Badge, HoverCard, KeyValueTable, fit_height, item, level_color, make_table, section_title, set_row
 
 
 class PartPanel(HoverCard):
@@ -23,7 +23,7 @@ class PartPanel(HoverCard):
         t.setObjectName("pageTitle")
         head.addWidget(t)
         head.addStretch()
-        self.badge = Badge(Level.UNKNOWN.label, Level.UNKNOWN.color)
+        self.badge = Badge(Level.UNKNOWN.label, level_color(Level.UNKNOWN))
         head.addWidget(self.badge)
         lay.addLayout(head)
         self.kv = KeyValueTable(label_width=230)
@@ -33,9 +33,9 @@ class PartPanel(HoverCard):
         lay.addWidget(self.reasons)
 
     def show_report(self, r: PartReport, warn: float, crit: float) -> None:
-        self.badge.set(r.level.label, r.level.color)
+        self.badge.set(r.level.label, level_color(r.level))
         self.kv.set_rows([
-            ("Hiện tại", fmt_num(r.current, "°C"), r.level.color if r.level >= Level.WARN else None),
+            ("Hiện tại", fmt_num(r.current, "°C"), level_color(r.level) if r.level >= Level.WARN else None),
             ("Trung bình khi tải nặng", fmt_num(r.avg_load_temp, "°C")),
             ("Trung bình khi máy rảnh", fmt_num(r.avg_idle_temp, "°C")),
             ("Cao nhất phiên này", fmt_num(r.peak, "°C")),

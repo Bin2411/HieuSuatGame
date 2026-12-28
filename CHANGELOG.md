@@ -1,5 +1,16 @@
 # Ghi chú thay đổi
 
+## v0.3.0 (28/12/2026)
+- Giao diện mới gam trầm ấm: nền nâu cà phê, nhấn màu đồng, bảng thoáng hơn, ô tích và thanh dung lượng dễ nhìn hơn.
+- Chuyển động mới: vạch chọn trượt theo tab, trang trượt vào nhẹ, nút lún khi bấm. Việc xong nhanh không còn chớp màn chờ.
+- Tab Mạng: đo Wi-Fi, ping, jitter, mất gói, DNS, độ trễ tới 6 vùng máy chủ và tốc độ tải. Chỉ ra lỗi nằm trong nhà hay
+  phía nhà mạng, kèm nút sửa.
+- Tab Mạng nhận ra Steam bị chặn kiểu nào rồi chọn cách sửa hợp: đổi DNS có mã hóa, hoặc bật VPN. Trả DNS cũ bằng một nút.
+- Bật tắt Cloudflare WARP và WireGuard ngay trong app. WireGuard dùng file cấu hình của bạn, để chơi ở vùng khác.
+- Tab App đã cài: chỉ ra game và app lâu không dùng, kèm dung lượng và lý do. App chỉ đề xuất, không tự gỡ.
+- Quét ổ đĩa bỏ qua dữ liệu riêng của app trong thư mục người dùng và kho model của Javis. File .CHK không còn được tự tick.
+- Sửa tên chế độ nguồn bị vỡ chữ ở tab Tinh chỉnh.
+
 ## v0.2.4 (28/12/2026)
 - Cài gọn hơn: chỉ dùng phần PySide6 cần thiết. Không đổi tính năng.
 - Dọn code thừa.

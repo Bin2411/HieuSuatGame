@@ -128,4 +128,7 @@ def skip_dir_in_scan(path: str) -> bool:
         return True
     if any(_is_under(p, r) for r in protected_roots()):
         return True
+    # Thư mục ".tên" trong thư mục người dùng là dữ liệu riêng của app. <ổ>\Javis là kho model của Javis.
+    if parts[-1].startswith(".") and os.path.dirname(p) == _norm(Path.home()) or len(parts) == 2 and parts[1] == "javis":
+        return True
     return parts[-1] in ("appdata", ".git", "node_modules")

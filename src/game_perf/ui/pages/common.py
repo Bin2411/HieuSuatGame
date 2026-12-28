@@ -5,6 +5,8 @@ from __future__ import annotations
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QPushButton, QScrollArea, QVBoxLayout, QWidget
 
+from game_perf.ui.effects import MotionButton
+
 
 class ScrollPage(QScrollArea):
     """Trang cuộn dọc, nội dung đặt trong self.body (QVBoxLayout)."""
@@ -16,16 +18,17 @@ class ScrollPage(QScrollArea):
         self.inner = QWidget()
         self.inner.setObjectName("root")
         self.body = QVBoxLayout(self.inner)
-        self.body.setContentsMargins(4, 10, 8, 10)
-        self.body.setSpacing(10)
+        self.body.setContentsMargins(8, 12, 12, 16)
+        self.body.setSpacing(12)
         self.setWidget(self.inner)
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarAlwaysOff)
 
 
 def button(text: str, slot=None, primary: bool = False, tooltip: str = "") -> QPushButton:
-    b = QPushButton(text)
+    b = MotionButton()
     if primary:
         b.setProperty("primary", True)
+    b.setText(text)
     if slot:
         b.clicked.connect(slot)
     if tooltip:

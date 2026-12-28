@@ -7,7 +7,7 @@ import sys
 import psutil
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QGuiApplication
-from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QMessageBox, QPushButton
+from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QMessageBox
 
 from game_perf.core.games.requirements import estimate
 from game_perf.core.tuning import (
@@ -17,7 +17,7 @@ from game_perf.core.tuning import (
 )
 from game_perf.ui import theme
 from game_perf.ui.context import AppContext
-from game_perf.ui.effects import LoadingOverlay, run_task
+from game_perf.ui.effects import LoadingOverlay, MotionButton, run_task
 from game_perf.ui.pages.common import ScrollPage, button, open_url
 from game_perf.ui.widgets import KeyValueTable, fit_height, item, make_table, section_title, set_row
 
@@ -109,7 +109,7 @@ class TuningPage(ScrollPage):
             set_row(self.checks, r, [item(c.name, bold=True), item(c.value), item(verdict[0], verdict[1], bold=c.ok is not None),
                                      item(c.advice, tooltip=c.advice), item("")])
             if c.action:
-                b = QPushButton(c.action_label)
+                b = MotionButton(c.action_label)
                 b.setCursor(Qt.PointingHandCursor)
                 b.clicked.connect(lambda _c=False, a=c.action: self._do_action(a))
                 b.setEnabled(sys.platform == "win32")

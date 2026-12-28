@@ -70,7 +70,7 @@ class LineChart(QWidget):
         r = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
         qp.setPen(QPen(QColor(p.border), 1))
         qp.setBrush(QColor(p.surface))
-        qp.drawRoundedRect(r, 12, 12)
+        qp.drawRoundedRect(r, 14, 14)
 
         title_font = QFont(self.font())
         title_font.setBold(True)
@@ -95,6 +95,7 @@ class LineChart(QWidget):
 
         plot = QRectF(48, 38, r.width() - 62, r.height() - 60)
         lo, hi = self._range()
+        blank = not any(v is not None for s in self.series for _t, v in s.points)
         # lưới ngang
         qp.setPen(QPen(QColor(p.grid), 1, Qt.DashLine))
         small = QFont(self.font())
@@ -106,7 +107,14 @@ class LineChart(QWidget):
             qp.drawLine(QPointF(plot.left(), y), QPointF(plot.right(), y))
             val = hi - (hi - lo) * i / 4
             qp.setPen(QColor(p.text_muted))
-            qp.drawText(QRectF(4, y - 9, 40, 18), Qt.AlignRight | Qt.AlignVCenter, f"{val:.0f}")
+            if not blank:
+                qp.drawText(QRectF(4, y - 9, 40, 18), Qt.AlignRight | Qt.AlignVCenter, f"{val:.0f}")
+        if blank:
+            qp.setFont(self.font())
+            back = QRectF(plot.center().x() - 90, plot.center().y() - 14, 180, 28)
+            qp.fillRect(back, QColor(p.surface))
+            qp.drawText(back, Qt.AlignCenter, "Chưa có số đo")
+            qp.setFont(small)
         qp.setPen(QColor(p.text_muted))
         qp.drawText(QRectF(plot.left(), plot.bottom() + 2, 120, 18), Qt.AlignLeft, f"-{self.seconds}s")
         qp.drawText(QRectF(plot.right() - 120, plot.bottom() + 2, 120, 18), Qt.AlignRight, "bây giờ")
